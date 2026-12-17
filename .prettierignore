@@ -1,0 +1,17 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+
+project.inlang/.lix/
+project.inlang/.meta.json
+project.inlang/README.md
+project.translations.lock.json
+
+# Preserve the exact Svelte Bits registry source.
+src/lib/components/svelte-bits/CrystalizedBall.svelte

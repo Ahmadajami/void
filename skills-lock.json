@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "svelte-animations": {
+      "commit": "87192ef5152f130506f0d5b2f7070b7bcf7949f4",
+      "computedHash": "6b29a1e5de61e60f56161f4570c6e0928a48fb1a066c108b9c4fd7d5522e5605",
+      "skillPath": "skills/svelte-animations/SKILL.md",
+      "source": "SikandarJODD/animations",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

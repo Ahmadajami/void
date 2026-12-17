@@ -1,0 +1,11 @@
+# Local tooling and generated files, excluded from Vercel CLI source uploads.
+.agents/
+.codex/
+.vscode/
+graphify-out/
+.svelte-kit/
+node_modules/
+project.inlang/cache/
+src/lib/paraglide/
+.env
+.env.*

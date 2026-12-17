@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta
+		http-equiv="Content-Security-Policy"
+		content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+	/>
+	<title>VOID • Round 3 · Accounts & dashboard</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: auto;
+			max-width: 760px;
+			background: #111216;
+			color: #fafafa;
+			font: 16px/1.5 system-ui;
+			padding: 24px 14px 48px;
+		}
+		header,
+		footer,
+		summary,
+		.choices {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		header,
+		summary {
+			justify-content: space-between;
+		}
+		strong {
+			font: italic 900 28px system-ui;
+			letter-spacing: -2px;
+			color: #c2fc78;
+		}
+		h1 {
+			font-size: clamp(30px, 6vw, 44px);
+			line-height: 1.1;
+			margin-bottom: 10px;
+			letter-spacing: -0.04em;
+		}
+		p,
+		small,
+		output,
+		summary span {
+			color: #bfc3ce;
+		}
+		small,
+		output,
+		summary span {
+			font-size: 14px;
+			font-weight: 400;
+		}
+		details {
+			background: #1c1e25;
+			border: 1px solid #383b45;
+			margin: 12px 0;
+			border-radius: 14px;
+		}
+		summary {
+			padding: 16px;
+			font-weight: 650;
+			cursor: pointer;
+			list-style: none;
+		}
+		summary:after {
+			content: '+';
+			color: #c2fc78;
+		}
+		details[open] summary:after {
+			content: '−';
+		}
+		summary span {
+			margin-inline-start: auto;
+		}
+		article {
+			padding: 18px 16px;
+			border-top: 1px solid #383b45;
+		}
+		label {
+			display: block;
+			font-weight: 550;
+		}
+		textarea {
+			width: 100%;
+			display: block;
+			resize: vertical;
+			color: inherit;
+			background: #111216;
+			border: 1px solid #545967;
+			border-radius: 9px;
+			padding: 10px;
+			font: inherit;
+			margin-top: 10px;
+		}
+		button {
+			font: inherit;
+			border-radius: 9px;
+			background: #292d36;
+			border: 1px solid #525766;
+			color: inherit;
+			cursor: pointer;
+			padding: 9px 14px;
+			min-height: 44px;
+		}
+		.choices button {
+			font-size: 14px;
+		}
+		.choices {
+			margin-top: 10px;
+		}
+		button:hover,
+		button[aria-pressed='true'] {
+			border-color: #c2fc78;
+			color: #c2fc78;
+		}
+		:focus-visible {
+			outline: 3px solid #9ce1ff;
+			outline-offset: 3px;
+		}
+		footer {
+			position: sticky;
+			bottom: 0;
+			padding: 12px 0;
+			background: #111216;
+			border-top: 1px solid #383b45;
+		}
+		#copy {
+			background: #c2fc78;
+			color: #131816;
+			font-weight: 700;
+		}
+		#status {
+			flex: 1;
+			min-width: 120px;
+			font-size: 14px;
+		}
+		#json {
+			font: 14px/1.6 monospace;
+		}
+	</style>
+	<header><strong>VOID</strong><small>AL-MAZRA'A / DAMASCUS</small></header>
+	<main>
+		<h1>Round 3 · Accounts & dashboard</h1>
+		<p>
+			Guests can order without joining VOID Club. Staff check reward redemptions in WhatsApp. This
+			round covers how members access their profiles and how staff run a shift.
+		</p>
+		<p>
+			Pick one suggestion or write your own answer in English or Arabic. Skip undecided questions.
+			Copy JSON whenever you’re ready.
+		</p>
+		<small id="save"></small>
+		<noscript>Enable JavaScript to use this offline questionnaire.</noscript>
+		<div id="sections"></div>
+		<details id="review">
+			<summary>Review JSON</summary>
+			<article>
+				<label for="json">Only filled answers are included. Leave out real customer details.</label>
+				<textarea id="json" readonly rows="10" spellcheck="false"></textarea>
+			</article>
+		</details>
+		<footer>
+			<button id="copy">Copy JSON</button><button id="download">Save JSON</button
+			><output id="status"></output>
+		</footer>
+	</main>
+	<script>
+		const groups = [
+			[
+				'01 · Member profiles',
+				[
+					[
+						'Besides a phone number, what should members provide at signup?',
+						'First name|Nickname|Nothing else'
+					],
+					[
+						'When should members add their birthday day and month?',
+						'Optional at signup|Later in profile|When joining gift program'
+					],
+					[
+						'What should members see besides subscription and deletion controls? Purchase history stays private to staff.',
+						'Points balance|Balance and available rewards|Balance, rewards and birthday gift'
+					],
+					[
+						'How should members request a reward before staff verify it on WhatsApp?',
+						'Ask staff in person|Choose in profile and open WhatsApp|Either'
+					]
+				]
+			],
+			[
+				'02 · Sign-in & recovery',
+				[
+					[
+						'How should members sign in to their website profile?',
+						'Phone number and password|Email and password|Passkey using device unlock|Recommend for me'
+					],
+					[
+						'When should staff first verify the member’s WhatsApp number?',
+						'At signup|At first paid visit|Before linking an existing membership'
+					],
+					[
+						'If a member loses access, what help can staff provide?',
+						'Check in person|Verify via registered WhatsApp|Refer to owner|Recommend for me'
+					],
+					[
+						'If a member changes their number and loses access to the old one, who can approve moving points after identity checks?',
+						'Owner only|Owner or manager|No transfers'
+					]
+				]
+			],
+			[
+				'03 · Staff permissions',
+				[
+					[
+						'Who needs their own dashboard login? Describe roles only.',
+						'Owner only|Owner and shift staff|Owner, manager and shift staff'
+					],
+					[
+						'Who can open purchase history and handle account deletion requests? Specify separate roles if needed.',
+						'Owner only|Owner and manager'
+					],
+					[
+						'Which menu changes may shift staff make?',
+						'Sold-out toggle only|Availability and item details|Prices too|None'
+					],
+					[
+						'Who can correct a paid order or manually adjust points after a refund?',
+						'Owner only|Owner and manager|Any authorized cashier'
+					]
+				]
+			],
+			[
+				'04 · Dashboard & shifts',
+				[
+					[
+						'What should staff see first when they open the dashboard?',
+						'Order lookup by reference|Pending orders|Daily overview'
+					],
+					[
+						'If a request expires after 24 hours, should staff be able to enter a paid sale from WhatsApp later?',
+						'Yes, with duplicate check|Owner approval only|No'
+					],
+					[
+						'How should staff record a gaming-only visit without a menu order?',
+						'Quick add paid visit|Enter gaming receipt reference|Decide later'
+					],
+					[
+						'How should points work if someone leaves and returns the same day? Include points per visit if known.',
+						'One award per day|Staff confirm a separate visit|Owner sets a time gap'
+					]
+				]
+			]
+		];
+		const get = (id) => document.getElementById(id);
+		function add(parent, tag, text = '') {
+			const el = document.createElement(tag);
+			el.textContent = text;
+			parent.append(el);
+			return el;
+		}
+		const key = 'void.discovery.round3.v1';
+		let draft = {};
+		try {
+			draft = JSON.parse(localStorage.getItem(key)) || {};
+		} catch {}
+		const fields = [];
+		for (const [title, questions] of groups) {
+			const section = add(get('sections'), 'details');
+			section.open = fields.length === 0;
+			const count = add(add(section, 'summary', title), 'span');
+			const entries = [];
+			fields.push({ title, count, entries });
+			for (const [question, options = '', initial = ''] of questions) {
+				const row = add(section, 'article');
+				const label = add(row, 'label', question);
+				const choices = options ? add(row, 'div') : null;
+				const input = add(row, 'textarea');
+				input.id = label.htmlFor = 'q' + fields.length + '-' + entries.length;
+				input.rows = initial ? 3 : 2;
+				input.dir = 'auto';
+				input.value = draft[question] ?? initial;
+				entries.push({ question, input, choices });
+				if (choices) {
+					choices.className = 'choices';
+					for (const option of options.split('|')) {
+						const button = add(choices, 'button', option);
+						button.onclick = () => {
+							input.value = input.value === option ? '' : option;
+							update();
+						};
+					}
+				}
+				input.oninput = update;
+			}
+		}
+		function update() {
+			const answers = {};
+			get('status').textContent = '';
+			for (const { title, count, entries } of fields) {
+				const filled = {};
+				for (const { question, input, choices } of entries) {
+					draft[question] = input.value;
+					if (input.value.trim()) filled[question] = input.value.trim();
+					if (choices)
+						for (const option of choices.children)
+							option.setAttribute('aria-pressed', String(option.textContent === input.value));
+				}
+				const n = Object.keys(filled).length;
+				count.textContent = n + ' / ' + entries.length;
+				if (n) answers[title] = filled;
+			}
+			get('json').value = JSON.stringify({ project: 'Void', round: 3, answers }, null, 2);
+			try {
+				localStorage.setItem(key, JSON.stringify(draft));
+				get('save').textContent =
+					'Draft saved in this browser for this file. Nothing is sent online.';
+			} catch {
+				get('save').textContent = 'Browser storage unavailable. Copy or save JSON before closing.';
+			}
+		}
+		update();
+		get('copy').onclick = async () => {
+			const value = get('json').value;
+			try {
+				await navigator.clipboard.writeText(value);
+				get('status').textContent = 'Copied. Paste it in chat.';
+			} catch {
+				get('review').open = true;
+				get('json').focus();
+				get('json').select();
+				get('status').textContent = 'JSON selected. Use your device’s Copy command.';
+			}
+		};
+		get('download').onclick = () => {
+			const link = document.createElement('a');
+			link.href = URL.createObjectURL(new Blob([get('json').value], { type: 'application/json' }));
+			link.download = 'void-round-3-answers.json';
+			link.click();
+			setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+		};
+	</script>
+</html>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta
+		http-equiv="Content-Security-Policy"
+		content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+	/>
+	<title>VOID • Round 4 · Events & offers</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: auto;
+			max-width: 760px;
+			background: #111216;
+			color: #fafafa;
+			font: 16px/1.5 system-ui;
+			padding: 24px 14px 48px;
+		}
+		header,
+		footer,
+		summary,
+		.choices {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		header,
+		summary {
+			justify-content: space-between;
+		}
+		strong {
+			font: italic 900 28px system-ui;
+			letter-spacing: -2px;
+			color: #c2fc78;
+		}
+		h1 {
+			font-size: clamp(30px, 6vw, 44px);
+			line-height: 1.1;
+			margin-bottom: 10px;
+			letter-spacing: -0.04em;
+		}
+		p,
+		small,
+		output,
+		summary span {
+			color: #bfc3ce;
+		}
+		small,
+		output,
+		summary span {
+			font-size: 14px;
+			font-weight: 400;
+		}
+		details {
+			background: #1c1e25;
+			border: 1px solid #383b45;
+			margin: 12px 0;
+			border-radius: 14px;
+		}
+		summary {
+			padding: 16px;
+			font-weight: 650;
+			cursor: pointer;
+			list-style: none;
+		}
+		summary:after {
+			content: '+';
+			color: #c2fc78;
+		}
+		details[open] summary:after {
+			content: '−';
+		}
+		summary span {
+			margin-inline-start: auto;
+		}
+		article {
+			padding: 18px 16px;
+			border-top: 1px solid #383b45;
+		}
+		label {
+			display: block;
+			font-weight: 550;
+		}
+		textarea {
+			width: 100%;
+			display: block;
+			resize: vertical;
+			color: inherit;
+			background: #111216;
+			border: 1px solid #545967;
+			border-radius: 9px;
+			padding: 10px;
+			font: inherit;
+			margin-top: 10px;
+		}
+		button {
+			font: inherit;
+			border-radius: 9px;
+			background: #292d36;
+			border: 1px solid #525766;
+			color: inherit;
+			cursor: pointer;
+			padding: 9px 14px;
+			min-height: 44px;
+		}
+		.choices button {
+			font-size: 14px;
+		}
+		.choices {
+			margin-top: 10px;
+		}
+		button:hover,
+		button[aria-pressed='true'] {
+			border-color: #c2fc78;
+			color: #c2fc78;
+		}
+		:focus-visible {
+			outline: 3px solid #9ce1ff;
+			outline-offset: 3px;
+		}
+		footer {
+			position: sticky;
+			bottom: 0;
+			padding: 12px 0;
+			background: #111216;
+			border-top: 1px solid #383b45;
+		}
+		#copy {
+			background: #c2fc78;
+			color: #131816;
+			font-weight: 700;
+		}
+		#status {
+			flex: 1;
+			min-width: 120px;
+			font-size: 14px;
+		}
+		#json {
+			font: 14px/1.6 monospace;
+		}
+	</style>
+	<header><strong>VOID</strong><small>AL-MAZRA'A / DAMASCUS</small></header>
+	<main>
+		<h1>Round 4 · Events & offers</h1>
+		<p>
+			Think of one league with prizes and one offer Void might run. The 20% welcome discount is just
+			an example. No promotion is live.
+		</p>
+		<p>
+			Pick one suggestion or write your own answer in English or Arabic. Skip undecided questions.
+			Copy JSON whenever you’re ready.
+		</p>
+		<small id="save"></small>
+		<noscript>Enable JavaScript to use this offline questionnaire.</noscript>
+		<div id="sections"></div>
+		<details id="review">
+			<summary>Review JSON</summary>
+			<article>
+				<label for="json">Only filled answers are included. Leave out real customer details.</label>
+				<textarea id="json" readonly rows="10" spellcheck="false"></textarea>
+			</article>
+		</details>
+		<footer>
+			<button id="copy">Copy JSON</button><button id="download">Save JSON</button
+			><output id="status"></output>
+		</footer>
+	</main>
+	<script>
+		const groups = [
+			[
+				'01 · Leagues & prizes',
+				[
+					[
+						'What events should Void be able to announce?',
+						'Gaming leagues only|Leagues and other events|Decide later'
+					],
+					['Who competes in a league?', 'Individual players|Teams|Depends on the event'],
+					[
+						'What should the event page show beyond dates, game, rules and prizes?',
+						'Poster only|Match schedule|Schedule and results|Staff upload a standings image'
+					],
+					[
+						'How should entry fees work?',
+						'Free events only|Optional fee paid at Void|Ask on WhatsApp'
+					]
+				]
+			],
+			[
+				'02 · Joining an event',
+				[
+					['Who can request a place?', 'Anyone|VOID Club members|Set per event'],
+					['How should guests join?', 'Prepared WhatsApp message|In person|Either'],
+					[
+						'What details should guests include?',
+						'Player name|Team name and captain|Set per event'
+					],
+					[
+						'How should staff manage entries?',
+						'WhatsApp only|Private list of confirmed entries|List with check-in'
+					]
+				]
+			],
+			[
+				'03 · Offers & eligibility',
+				[
+					[
+						'What promotions should the owner be able to create? Combine options in your answer if needed.',
+						'Percentage discounts|Fixed SYP discounts|Bundles or free items|All three'
+					],
+					[
+						'For a welcome offer, who counts as new?',
+						'First paid visit on record|First website order|New club member|Skip welcome offers'
+					],
+					[
+						'What can an offer cover?',
+						'Entire bill|Selected menu items|Gaming sessions|Set per offer'
+					],
+					[
+						'How should staff handle repeat claims?',
+						'Once per verified member|Once per paid visit|No limit|Set per offer'
+					]
+				]
+			],
+			[
+				'04 · Running promotions',
+				[
+					[
+						'When should offers appear?',
+						'Owner turns them on and off|Start and end dates|Also support recurring hours'
+					],
+					[
+						'How should a guest claim an offer?',
+						'Show it to staff|Include it in the WhatsApp order|Either'
+					],
+					[
+						'Can guests use an offer and a points reward together?',
+						'One benefit per visit|Allow both|Set per offer'
+					],
+					[
+						'What belongs in the first release? Add any staff permissions you want the owner to grant individually.',
+						'Events only|Offers only|Both|Both later'
+					]
+				]
+			]
+		];
+		const get = (id) => document.getElementById(id);
+		function add(parent, tag, text = '') {
+			const el = document.createElement(tag);
+			el.textContent = text;
+			parent.append(el);
+			return el;
+		}
+		const key = 'void.discovery.round4.v1';
+		let draft = {};
+		try {
+			draft = JSON.parse(localStorage.getItem(key)) || {};
+		} catch {}
+		const fields = [];
+		for (const [title, questions] of groups) {
+			const section = add(get('sections'), 'details');
+			section.open = fields.length === 0;
+			const count = add(add(section, 'summary', title), 'span');
+			const entries = [];
+			fields.push({ title, count, entries });
+			for (const [question, options = '', initial = ''] of questions) {
+				const row = add(section, 'article');
+				const label = add(row, 'label', question);
+				const choices = options ? add(row, 'div') : null;
+				const input = add(row, 'textarea');
+				input.id = label.htmlFor = 'q' + fields.length + '-' + entries.length;
+				input.rows = initial ? 3 : 2;
+				input.dir = 'auto';
+				input.value = draft[question] ?? initial;
+				entries.push({ question, input, choices });
+				if (choices) {
+					choices.className = 'choices';
+					for (const option of options.split('|')) {
+						const button = add(choices, 'button', option);
+						button.onclick = () => {
+							input.value = input.value === option ? '' : option;
+							update();
+						};
+					}
+				}
+				input.oninput = update;
+			}
+		}
+		function update() {
+			const answers = {};
+			get('status').textContent = '';
+			for (const { title, count, entries } of fields) {
+				const filled = {};
+				for (const { question, input, choices } of entries) {
+					draft[question] = input.value;
+					if (input.value.trim()) filled[question] = input.value.trim();
+					if (choices)
+						for (const option of choices.children)
+							option.setAttribute('aria-pressed', String(option.textContent === input.value));
+				}
+				const n = Object.keys(filled).length;
+				count.textContent = n + ' / ' + entries.length;
+				if (n) answers[title] = filled;
+			}
+			get('json').value = JSON.stringify({ project: 'Void', round: 4, answers }, null, 2);
+			try {
+				localStorage.setItem(key, JSON.stringify(draft));
+				get('save').textContent =
+					'Draft saved in this browser for this file. Nothing is sent online.';
+			} catch {
+				get('save').textContent = 'Browser storage unavailable. Copy or save JSON before closing.';
+			}
+		}
+		update();
+		get('copy').onclick = async () => {
+			const value = get('json').value;
+			try {
+				await navigator.clipboard.writeText(value);
+				get('status').textContent = 'Copied. Paste it in chat.';
+			} catch {
+				get('review').open = true;
+				get('json').focus();
+				get('json').select();
+				get('status').textContent = 'JSON selected. Use your device’s Copy command.';
+			}
+		};
+		get('download').onclick = () => {
+			const link = document.createElement('a');
+			link.href = URL.createObjectURL(new Blob([get('json').value], { type: 'application/json' }));
+			link.download = 'void-round-4-answers.json';
+			link.click();
+			setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+		};
+	</script>
+</html>

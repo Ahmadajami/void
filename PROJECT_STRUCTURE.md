@@ -1,0 +1,20 @@
+# Void project map
+
+Read [AGENTS.md](AGENTS.md) before editing.
+
+- [Vite](vite.config.ts) configures SvelteKit, enhanced images, Tailwind, Paraglide and the Vercel adapter. [Root options](src/routes/+layout.ts) enable prerendering without trailing slashes.
+- [Rerouting](src/hooks.ts) and [server middleware](src/hooks.server.ts) map English and Arabic URLs to the same routes and fill the language and direction in [app.html](src/app.html).
+- [Root layout](src/routes/+layout.svelte) owns ModeWatcher, global CSS, icons, the skip link, main landmark and [header](src/lib/components/efferd/header/header-two/header-two.svelte). Header Two loads the [Signature wordmark](src/lib/components/spell/signature/signature.svelte) over a text fallback and combines [site controls](src/lib/components/app/SiteControls.svelte) with [shared navigation links](src/lib/components/efferd/header/header-two/nav-links.ts) and a mobile sheet.
+- [UI primitives](src/lib/components/ui/) follow [shadcn settings](components.json). Preserve the localized dropdown label and RTL alignment, and the Button wrapper's forwarding of pre-resolved links, solid focus ring and [theme tokens](src/routes/layout.css) for primary states and link text. The [theme toggler](src/lib/components/magic/animated-theme-toggler/animated-theme-toggler.svelte) uses ModeWatcher and respects reduced motion.
+- [Homepage](src/routes/+page.svelte) composes [Hero](src/routes/_home/Hero.svelte), [Rooms](src/routes/_home/Rooms.svelte), [Menu](src/routes/_home/Menu.svelte), [Visit](src/routes/_home/Visit.svelte) and [Footer](src/routes/_home/Footer.svelte). Keep local business metadata in the page and shared homepage styles in [home.css](src/routes/_home/home.css). Populate each room’s `photos` list with real images and localized alt text to replace its poster.
+- The hero prerenders its first [image](src/routes/_home/art/) and uses [Lazy](src/lib/components/app/Lazy.svelte) to load the [Svelte Bits plasma sphere](src/lib/components/svelte-bits/CrystalizedBall.svelte) behind the slides on WebGL 2 browsers. Keep the canvas outside the keyed slide block to preserve its state across image changes.
+- [Site settings](src/lib/site.ts) provide the public origin, site name, theme color and localized URLs for [SEO](src/lib/components/Seo.svelte) and the endpoints below.
+
+| Source                                              | URLs                                     |
+| --------------------------------------------------- | ---------------------------------------- |
+| [Homepage](src/routes/+page.svelte)                 | `/` and `/ar`                            |
+| [App manifest](src/routes/manifest.json/+server.ts) | `/manifest.json` and `/ar/manifest.json` |
+| [Sitemap](src/routes/sitemap.xml/+server.ts)        | `/sitemap.xml`                           |
+| [Robots](src/routes/robots.txt/+server.ts)          | `/robots.txt`                            |
+
+Edit [English](messages/en.json) and [Arabic](messages/ar.json) together. Vite generates `src/lib/paraglide/` from [Inlang settings](project.inlang/settings.json). The adapter writes `.vercel/output/`. See [README.md](README.md) for setup.

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>VOID · Gaming Lounge</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: #060509;
+				color: #faf8ff;
+				font:
+					16px Arial,
+					sans-serif;
+			}
+			[lang='en'] :lang(ar),
+			[lang='ar'] :lang(en) {
+				display: none;
+			}
+			button,
+			a {
+				color: inherit;
+				background: none;
+				border: none;
+				font: inherit;
+				text-decoration: none;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-height: 46px;
+				gap: 12px;
+			}
+			:focus-visible {
+				outline: 3px solid white;
+				outline-offset: 6px;
+			}
+			main {
+				position: relative;
+				isolation: isolate;
+				overflow: hidden;
+				min-height: max(100svh, 660px);
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				padding: clamp(20px, 3vw, 54px) 5vw;
+				background: radial-gradient(ellipse at 50% 46%, #321051 0%, #150b22 39%, transparent 72%);
+			}
+			header,
+			footer,
+			nav,
+			.row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 20px;
+			}
+			h1 {
+				font:
+					1000 italic 34px/1 Arial,
+					sans-serif;
+				letter-spacing: -0.045em;
+				transform: scaleX(1.19);
+				margin: 0 9px;
+				-webkit-text-stroke: 0.5px;
+			}
+			.small:lang(en) {
+				text-transform: uppercase;
+				letter-spacing: 0.16em;
+				font-size: 11px;
+				font-weight: 700;
+			}
+			.small:lang(ar) {
+				font-weight: bold;
+			}
+			nav {
+				gap: 24px;
+			}
+			nav button {
+				padding: 0;
+				min-width: 44px;
+			}
+			svg {
+				width: 21px;
+				height: 21px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.7;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			#power {
+				border: 1px solid #ffffff42;
+				border-radius: 50%;
+				width: 46px;
+				color: #d9bfff;
+				box-shadow: 0 0 25px #a061ff27;
+			}
+			#power:hover,
+			footer button:hover {
+				color: white;
+				background: #ffffff15;
+			}
+			.stage {
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+				z-index: -1;
+				display: grid;
+				place-items: center;
+				padding-bottom: 7vh;
+				direction: ltr;
+			}
+			.sign {
+				width: min(89vw, 124svh, 1450px);
+				filter: url(#light);
+				mask-image: radial-gradient(ellipse, #000 59%, transparent 72%);
+				mix-blend-mode: screen;
+			}
+			.stage {
+				mix-blend-mode: screen;
+			}
+			#stars {
+				position: absolute;
+				inset: 0;
+				z-index: -2;
+				width: 100%;
+				height: 100%;
+			}
+			footer {
+				position: relative;
+				color: #e7dff4;
+				min-height: 76px;
+			}
+			footer svg {
+				color: #c399ff;
+			}
+			.cta {
+				z-index: 1;
+				position: absolute;
+				left: 50%;
+				transform: translateX(-50%);
+				bottom: 3.5vh;
+				display: grid;
+				justify-items: center;
+				gap: 22px;
+			}
+			.tag {
+				white-space: nowrap;
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				color: #e7d6ff;
+			}
+			.tag:before,
+			.tag:after {
+				content: '';
+				height: 1px;
+				width: 32px;
+				background: #a76cfc;
+			}
+			.primary {
+				color: #14081f;
+				background: #d9bdff;
+				box-shadow:
+					0 0 45px #ae64ff40,
+					inset 0 1px 0 white;
+				border-radius: 40px;
+				min-height: 62px;
+				padding: 0 30px;
+				font-size: 18px;
+				font-weight: bold;
+				gap: 32px;
+				white-space: nowrap;
+			}
+			.primary:hover {
+				background: #eee1ff;
+			}
+			:dir(rtl) .arrow {
+				transform: scaleX(-1);
+			}
+			dialog {
+				color: white;
+				background: #130e1b;
+				border: 1px solid #584068;
+				border-radius: 24px;
+				width: min(440px, 94vw);
+				padding: 26px;
+			}
+			dialog::backdrop {
+				background: #050309d9;
+			}
+			dialog h2 {
+				margin: 0;
+			}
+			dialog p {
+				line-height: 1.6;
+				color: #d6c7e7;
+			}
+			article {
+				display: flex;
+				justify-content: space-between;
+				gap: 15px;
+				padding: 20px 0;
+				border-top: 1px solid #ffffff25;
+			}
+			article b {
+				color: #d4abff;
+			}
+			@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+				main {
+					min-height: max(100svh, 570px);
+				}
+				.cta {
+					bottom: max(92px, 15svh);
+				}
+				.stage {
+					padding-bottom: 15vh;
+				}
+				.sign {
+					width: min(116vw, 96svh);
+				}
+				footer {
+					min-height: 50px;
+					gap: 4px;
+				}
+				footer .small:lang(en) {
+					font-size: 10px;
+					letter-spacing: 0.05em;
+				}
+				footer .small:lang(ar) {
+					font-size: 14px;
+				}
+				.row,
+				footer button {
+					gap: 6px;
+				}
+				header .small {
+					display: none;
+				}
+				nav {
+					gap: 12px;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				#power {
+					display: none;
+				}
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.lit {
+					animation: ignite 1.3s ease-out both;
+				}
+				@keyframes ignite {
+					0% {
+						opacity: 0.08;
+						transform: scale(0.94);
+					}
+					22% {
+						opacity: 0.64;
+					}
+					32% {
+						opacity: 0.28;
+					}
+					60%,
+					100% {
+						opacity: 1;
+						transform: scale(1);
+					}
+				}
+				.primary {
+					transition:
+						background 0.2s,
+						box-shadow 0.2s;
+				}
+				.primary:hover {
+					box-shadow: 0 0 65px #ad65ff88;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+			<defs>
+				<filter id="light" color-interpolation-filters="sRGB">
+					<feColorMatrix
+						values="1.05 -1.34 .35 0 -.06  0 2.3 0 0 -1.26  0 -1.55 2 0 -.38  0 0 0 1 0"
+					/>
+					<feColorMatrix values="1 1 0 0 0  0 1 0 0 0  0 1 1 0 0  0 0 0 1 0" />
+				</filter>
+			</defs>
+		</svg>
+		<main>
+			<canvas id="stars" aria-hidden="true"></canvas>
+			<div class="stage">
+				<img class="sign lit" src="static/Void-Logo.png" width="1344" style="height: auto" alt="" />
+			</div>
+			<header>
+				<div class="row">
+					<h1 dir="ltr">VOID</h1>
+					<span class="small"
+						><span lang="en">Gaming lounge</span><span lang="ar">صالة ألعاب</span></span
+					>
+				</div>
+				<nav>
+					<button id="locale">العربية</button
+					><button id="power" aria-label="Replay neon lighting">
+						<svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg>
+					</button>
+				</nav>
+			</header>
+			<div class="cta">
+				<div class="small tag">
+					<span lang="en">PS5 lounge & café</span><span lang="ar">بلايستيشن ٥ وكافيه</span>
+				</div>
+				<button class="primary" commandfor="menu" command="show-modal">
+					<span lang="en">Open menu</span><span lang="ar">شوف المنيو</span
+					><svg class="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+				</button>
+			</div>
+			<footer>
+				<div class="row small">
+					<svg viewBox="0 0 24 24">
+						<path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z" />
+						<circle cx="12" cy="10" r="2.5" /></svg
+					><span lang="en">Al-Mazra'a, Damascus</span><span lang="ar">المزرعة، دمشق</span>
+				</div>
+				<button class="small" data-target="rooms" commandfor="rooms" command="show-modal">
+					<span lang="en">VIP rooms</span><span lang="ar">غرف VIP</span
+					><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>
+				</button>
+			</footer>
+		</main>
+		<dialog id="menu" aria-labelledby="mt">
+			<form method="dialog" class="row">
+				<h2 id="mt"><span lang="en">Menu preview</span><span lang="ar">نموذج المنيو</span></h2>
+				<button><span lang="en">Close</span><span lang="ar">إغلاق</span> ×</button>
+			</form>
+			<p>
+				<span lang="en">Sample items and prices in Syrian pounds.</span
+				><span lang="ar">الأصناف والأسعار للتجربة بالليرة السورية.</span>
+			</p>
+			<article>
+				<span lang="en">Iced latte</span><span lang="ar">لاتيه بارد</span><b>150</b>
+			</article>
+			<article>
+				<span lang="en">Lemon & mint</span><span lang="ar">ليمون ونعنع</span><b>120</b>
+			</article>
+			<article><span lang="en">Fries</span><span lang="ar">بطاطا مقلية</span><b>100</b></article>
+		</dialog>
+		<dialog id="rooms" aria-labelledby="rt">
+			<form method="dialog" class="row">
+				<h2 id="rt"><span lang="en">VIP rooms</span><span lang="ar">غرف VIP</span></h2>
+				<button><span lang="en">Close</span><span lang="ar">إغلاق</span> ×</button>
+			</form>
+			<p>
+				<span lang="en"
+					>Pick a room for your group and request it by number when booking on WhatsApp.</span
+				><span lang="ar"
+					>اختار الغرفة اللي بدّك ياها مع رفقاتك وابعت رقمها وقت الحجز عالواتساب.</span
+				>
+			</p>
+			<article><b dir="ltr">01 / VIP</b>PS5</article>
+			<article><b dir="ltr">02 / VIP</b>PS5</article>
+		</dialog>
+		<script>
+			const root = document.documentElement,
+				sign = document.querySelector('.sign'),
+				power = document.querySelector('#power'),
+				locale = document.querySelector('#locale');
+			locale.onclick = () => {
+				const ar = root.lang === 'en';
+				root.lang = ar ? 'ar' : 'en';
+				root.dir = ar ? 'rtl' : 'ltr';
+				locale.textContent = ar ? 'English' : 'العربية';
+				power.ariaLabel = ar ? 'إعادة إضاءة النيون' : 'Replay neon lighting';
+			};
+			power.onclick = () => {
+				sign.classList.remove('lit');
+				void sign.offsetWidth;
+				sign.classList.add('lit');
+			};
+			document.querySelector('.primary').onclick = (e) => {
+				e.preventDefault();
+				document.querySelector('#menu').showModal();
+			};
+			document.querySelector('[data-target]').onclick = (e) => {
+				e.preventDefault();
+				document.querySelector('#rooms').showModal();
+			};
+			const canvas = document.querySelector('canvas'),
+				ctx = canvas.getContext('2d');
+			function dust() {
+				const w = (canvas.width = canvas.clientWidth * 2),
+					h = (canvas.height = canvas.clientHeight * 2);
+				for (let n = 0; n < (w * h) / 3100; n++) {
+					const x = Math.random() * w,
+						y = Math.random() * h,
+						r = Math.random() ** 6 * 2 + 0.45;
+					ctx.fillStyle = 'rgba(206,165,255,' + Math.random() * 0.65 + ')';
+					ctx.beginPath();
+					ctx.arc(x, y, r, 0, 7);
+					ctx.fill();
+				}
+			}
+			dust();
+			window.addEventListener('resize', dust);
+		</script>
+	</body>
+</html>

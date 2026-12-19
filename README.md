@@ -18,7 +18,7 @@ Visit `/` for English or `/ar` for Arabic. Start with the [homepage](src/routes/
 1. When starting a separate project, unpack a fresh copy in an empty directory, run `git init -b main` and change the package name in [package.json](package.json).
 2. Set the site name and theme color in [site.ts](src/lib/site.ts). Choose light and dark tokens in [layout.css](src/routes/layout.css) and replace the icons in [static/images](static/images/).
 3. Edit [English](messages/en.json) and [Arabic](messages/ar.json) together. Add pages in `src/routes/` for the shared layout. Link them from existing HTML in both languages.
-4. Set `VITE_SITE_ORIGIN` to your public origin, including HTTPS, before building for production. Configure it in Vercel for production and previews to keep canonical URLs consistent. The local fallback is `http://localhost:5173`. Use [.env.example](.env.example) for local overrides. This value is public.
+4. Set `VITE_SITE_ORIGIN` to your public origin, including HTTPS, before building for production. Configure it in Vercel for production and previews to keep canonical URLs consistent. On Vercel the fallback uses `VERCEL_PROJECT_PRODUCTION_URL`. The local fallback is `http://localhost:5173`. Use [.env.example](.env.example) for local overrides. This value is public.
 
 ## Verify and deploy
 

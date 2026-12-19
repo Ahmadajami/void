@@ -19,10 +19,10 @@
 		class="rounded-full [mask-image:radial-gradient(ellipse,currentColor_57%,transparent_72%)] max-[761px]:max-w-90 max-[761px]:justify-self-center dark:mix-blend-screen"
 	>
 		<enhanced:img
-			src="./art/latte.png"
+			src="./art/latte.png?w=360;480;600;720;900;1080;1254"
 			alt={m.home_latte()}
 			loading="lazy"
-			sizes="(max-width:760px) 90vw, 40vw"
+			sizes="(max-width:760px) min(90vw, 360px), 37.84vw"
 		/>
 	</div>
 	<div>

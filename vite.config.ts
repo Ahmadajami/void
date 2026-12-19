@@ -6,6 +6,14 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// Keep preview canonicals pointed at the production deployment.
+	define: {
+		'import.meta.env.VITE_DEFAULT_SITE_ORIGIN': JSON.stringify(
+			process.env.VERCEL_PROJECT_PRODUCTION_URL
+				? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+				: 'http://localhost:5173'
+		)
+	},
 	plugins: [
 		enhancedImages(),
 		tailwindcss(),
@@ -24,7 +32,14 @@ export default defineConfig({
 			outdir: './src/lib/paraglide',
 			strategy: ['url', 'cookie', 'baseLocale'],
 			trailingSlash: 'never',
-			emitTsDeclarations: true
+			emitTsDeclarations: true,
+			outputStructure: 'locale-modules'
 		})
-	]
+	],
+	server: {
+		allowedHosts: true
+	},preview: {
+		allowedHosts: true
+	}
+
 });

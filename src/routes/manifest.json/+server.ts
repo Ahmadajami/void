@@ -7,12 +7,14 @@ export const prerender = true;
 
 export const GET: RequestHandler = () => {
 	const locale = getLocale();
-	const icons = [192, 512].map((size) => ({
-		src: `/images/icon-${size}.png`,
-		sizes: `${size}x${size}`,
-		type: 'image/png',
-		purpose: 'any maskable'
-	}));
+	const icons = [192, 512].flatMap((size) =>
+		['any', 'maskable'].map((purpose) => ({
+			src: `/images/icon-${size}.png`,
+			sizes: `${size}x${size}`,
+			type: 'image/png',
+			purpose
+		}))
+	);
 
 	return Response.json(
 		{

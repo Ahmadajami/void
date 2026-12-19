@@ -6,15 +6,17 @@
 	import { localizedPath, siteName, themeColor } from '#lib/site.js';
 	import type { LayoutProps } from './$types';
 	import { ModeWatcher } from 'mode-watcher';
-	import { lenis } from '#lib/lenis.ts';
+	import { enableSmoothScroll, lenis } from '#lib/lenis.ts';
 	import './layout.css';
-	import { onDestroy } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate } from '$app/navigation';
 
 	let { children }: LayoutProps = $props();
 
-	onDestroy(() => {
-		if (lenis) lenis.destroy();
+	const finePointer = new MediaQuery('(any-pointer:fine)');
+	$effect(() => {
+		if (finePointer.current && !prefersReducedMotion.current) return enableSmoothScroll();
 	});
 
 	afterNavigate(({ to, type }) => {
@@ -25,6 +27,7 @@
 
 <svelte:head>
 	<meta name="theme-color" content={themeColor} />
+	<link rel="icon" href={asset('favicon.ico')} sizes="16x16 32x32 48x48" />
 	<link rel="icon" type="image/svg+xml" href={asset('images/favicon.svg')} />
 	<link rel="apple-touch-icon" sizes="180x180" href={asset('images/icon-180.png')} />
 	<meta name="apple-mobile-web-app-title" content={siteName} />

@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+
+# Remove when node-pre-gyp supports patched tar releases directly.
+overrides:
+  '@mapbox/node-pre-gyp>tar': 8.1.9

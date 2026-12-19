@@ -1,7 +1,7 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
 @plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
-@import '@fontsource/fira-mono';
+
+@import '@fontsource/fira-mono/latin-400.css';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
 @import '@fontsource-variable/inter';

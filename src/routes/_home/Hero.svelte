@@ -11,13 +11,14 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { getTextDirection } from '#lib/paraglide/runtime.js';
+	import { mode } from 'mode-watcher';
+	import { canAnimateWebGL } from './webgl.js';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import Autoplay from 'embla-carousel-autoplay';
 	import * as Carousel from '#lib/components/ui/carousel/index.js';
 	import type { CarouselAPI } from '#lib/components/ui/carousel/context.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Lazy from '#lib/components/app/Lazy.svelte';
-	import { BoxReveal } from '#lib/components/magic/box-reveal/index.js';
 
 	const slides = ['controller', 'sign', 'latte'];
 	const autoplay = Autoplay({ delay: 5000, playOnInit: false });
@@ -69,11 +70,20 @@
 	});
 
 	async function loadBall() {
-		const gl = document.createElement('canvas').getContext('webgl2');
-		if (!gl) return null;
-		gl.getExtension('WEBGL_lose_context')?.loseContext();
+		if (!(await canAnimateWebGL())) return null;
+
 		try {
 			return (await import('#lib/components/svelte-bits/CrystalizedBall.svelte')).default;
+		} catch {
+			// The carousel works even if the optional WebGL bundle fails to load.
+			return null;
+		}
+	}
+
+	async function loadLightStreaks() {
+		if (!(await canAnimateWebGL())) return null;
+		try {
+			return (await import('#lib/components/svelte-bits/LightStreaks.svelte')).default;
 		} catch {
 			// The carousel works even if the optional WebGL bundle fails to load.
 			return null;
@@ -82,33 +92,44 @@
 </script>
 
 <div class="hero">
+	{#if !prefersReducedMotion.current}
+		<div class="hero-background" aria-hidden="true">
+			<svelte:boundary>
+				<Lazy
+					this={loadLightStreaks}
+					dpr={1}
+					opacity={0.45}
+					fade={0.3}
+					lightMode={mode.current === 'light'}
+					intro={false}
+					mouseInteraction={false}
+					holdToWarp={false}
+				/>
+				{#snippet failed()}{/snippet}
+			</svelte:boundary>
+		</div>
+	{/if}
 	<div class="copy">
 		<p
-			class="eyebrow motion-safe:animate-in motion-safe:animation-delay-100 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+			class="eyebrow motion-safe:animate-in motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
 		>
 			<MapPin size={16} aria-hidden="true" />{m.home_location()}
 		</p>
 		<h1 class="text-start">
-			<BoxReveal class="max-w-full" boxColor="var(--primary)" inViewMargin="0px" inline once>
+			<span class="reveal">
 				{m.home_headline()}
-			</BoxReveal>&#32;
-			<BoxReveal
-				class="max-w-full min-[761px]:block"
-				boxColor="var(--primary)"
-				inViewMargin="0px"
-				inline
-				once
-			>
+			</span>&#32;
+			<span class="reveal">
 				<bdi dir="ltr">VOID</bdi>
-			</BoxReveal>
+			</span>
 		</h1>
 		<p
-			class="intro motion-safe:animate-in motion-safe:animation-delay-300 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+			class="intro motion-safe:animate-in motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
 		>
 			{m.home_intro()}
 		</p>
 		<div
-			class="actions motion-safe:animate-in motion-safe:animation-delay-450 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+			class="actions motion-safe:animate-in motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
 		>
 			<Button
 				href="#menu"
@@ -122,23 +143,23 @@
 		</div>
 	</div>
 	<div class="artwork">
-		<div class="plasma" aria-hidden="true">
-			<svelte:boundary>
-				<Lazy
-					this={loadBall}
-					preset="plasma"
-					color=" #b862ff"
-					size={0.9}
-					crackle={0.85}
-					fill={0.5}
-					motion="orbit"
-					interactive
-					hoverStrength={0.7}
-				/>
-				{#snippet failed()}<!-- Keep the carousel usable if WebGL setup fails. -->{/snippet}
-			</svelte:boundary>
-		</div>
-		<Carousel.Root
+		{#if !prefersReducedMotion.current}<div class="plasma" aria-hidden="true">
+				<svelte:boundary>
+					<Lazy
+						this={loadBall}
+						preset="plasma"
+						color="#b862ff"
+						size={0.9}
+						crackle={0.85}
+						fill={0.5}
+						motion="orbit"
+						interactive
+						hoverStrength={0.7}
+					/>
+					{#snippet failed()}<!-- Keep the carousel usable if WebGL setup fails. -->{/snippet}
+				</svelte:boundary>
+			</div>
+		{/if}<Carousel.Root
 			aria-label={m.home_gallery()}
 			aria-roledescription={m.home_carousel()}
 			opts={{
@@ -163,9 +184,9 @@
 						<div class={['frame', { neon: slide === 'sign' }]}>
 							{#if slide === 'controller'}
 								<enhanced:img
-									src="./art/controller.jpeg"
+									src="./art/controller.jpeg?w=360;480;600;720;900;1024"
 									alt={m.home_controller()}
-									sizes="(max-width: 760px) 100vw, 58vw"
+									sizes="(max-width: 760px) min(82vw, 353px), min(47.56vw, clamp(484px, 82svh - 161px, 730px))"
 									draggable="false"
 									fetchpriority="high"
 								/>
@@ -179,19 +200,23 @@
 									</filter>
 								</svg>
 								<enhanced:img
-									src="../../../static/Void-Logo.png"
+									src="../../../static/Void-Logo.png?w=360;480;600;720;900;1080;1344"
 									loading="lazy"
+									fetchpriority="low"
+									decoding="async"
 									draggable="false"
 									alt={m.home_sign()}
-									sizes="(max-width: 800px) 100vw, 60vw"
+									sizes="(max-width: 760px) min(82vw, 353px), min(47.56vw, clamp(484px, 82svh - 161px, 730px))"
 								/>
 							{:else}
 								<enhanced:img
-									src="./art/latte.png"
+									src="./art/latte.png?w=360;480;600;720;900;1080;1254"
 									loading="lazy"
+									fetchpriority="low"
+									decoding="async"
 									draggable="false"
 									alt={m.home_latte()}
-									sizes="(max-width: 760px) 100vw, 58vw"
+									sizes="(max-width: 760px) min(82vw, 353px), min(47.56vw, clamp(484px, 82svh - 161px, 730px))"
 								/>
 							{/if}
 						</div>
@@ -287,6 +312,38 @@
 </div>
 
 <style>
+	.reveal {
+		display: inline-block;
+		position: relative;
+		max-width: 100%;
+		overflow: hidden;
+		vertical-align: bottom;
+	}
+	@media (min-width: 761px) {
+		.reveal:last-child {
+			display: block;
+			width: fit-content;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal::after {
+			content: '';
+			position: absolute;
+			inset: 4px 0;
+			background: var(--primary);
+			animation: wipe 0.5s ease-in forwards;
+			pointer-events: none;
+		}
+		.reveal:dir(rtl)::after {
+			--end: -100%;
+		}
+	}
+	@keyframes wipe {
+		to {
+			transform: translateX(var(--end, 100%));
+		}
+	}
+
 	.hero {
 		color: var(--foreground);
 		position: relative;
@@ -394,6 +451,12 @@
 	:global(.dark) .artwork {
 		background: transparent;
 		mix-blend-mode: screen;
+	}
+	.hero-background {
+		z-index: -1;
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
 	}
 	.plasma {
 		position: absolute;
@@ -522,8 +585,6 @@
 		.hero {
 			grid-template-columns: 100%;
 			gap: 0;
-		}
-		.hero {
 			padding: 0 5vw;
 			min-height: 0;
 		}
@@ -536,9 +597,7 @@
 			inset: auto;
 			transform: none;
 			width: min(100vw, 430px);
-			margin: 0 auto;
 			justify-self: center;
-			margin-inline: 0;
 		}
 		.bar {
 			position: static;

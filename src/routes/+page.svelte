@@ -15,6 +15,7 @@
 		'@type': 'LocalBusiness',
 		'@id': origin + '/#void',
 		name: siteName,
+		logo: new URL('/images/icon-512.png', origin).href,
 		url: absoluteUrl('/', getLocale()),
 		description: m.home_description(),
 		image: new URL('/Void-Logo.png', origin).href,

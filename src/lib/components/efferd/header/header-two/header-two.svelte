@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
-	import Lazy from '#lib/components/app/Lazy.svelte';
+	import { Signature } from '#lib/components/spell/signature/index.js';
 	import { siteName } from '#lib/site.js';
 	import SiteControls from '#lib/components/app/SiteControls.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -9,14 +9,6 @@
 	import MobileNav from './mobile-nav.svelte';
 	import { navLinks } from './nav-links.js';
 	const scroll = createScroll(10);
-
-	async function loadSignature() {
-		try {
-			return (await import('#lib/components/spell/signature/index.js')).Signature;
-		} catch {
-			return null;
-		}
-	}
 </script>
 
 <header
@@ -30,15 +22,7 @@
 		class="flex min-h-17 items-center justify-between gap-2 px-[4vw] sm:min-h-21 sm:px-[6vw]"
 	>
 		<a class="brand text-primary-text" href="#top" aria-label={siteName} dir="ltr">
-			<span class="font-black tracking-tight italic">{siteName}</span>
-			<Lazy
-				this={loadSignature}
-				text={siteName}
-				color="currentColor"
-				fontSize={20}
-				duration={0.8}
-				class="h-full w-full"
-			/>
+			<Signature />
 		</a>
 		<ul class="hidden items-center gap-1 lg:flex">
 			{#each navLinks as { label, href } (href)}
@@ -71,13 +55,6 @@
 		height: clamp(3rem, 6vw, 4.5rem);
 		font-size: clamp(1.5rem, 3vw, 2rem);
 		filter: drop-shadow(0 0 8px color-mix(in oklch, var(--primary) 35%, transparent));
-	}
-	.brand > *,
-	.brand :global(svg) {
-		grid-area: 1/1;
-	}
-	.brand:has(:global(path)) span {
-		display: none;
 	}
 	header:has(:global(details[open])) {
 		position: relative;

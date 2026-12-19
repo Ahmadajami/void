@@ -2,5 +2,25 @@
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"framework": "sveltekit",
 	"installCommand": "corepack pnpm install --frozen-lockfile",
-	"buildCommand": "corepack pnpm build && corepack pnpm check"
+	"buildCommand": "corepack pnpm build && corepack pnpm check",
+	"headers": [
+		{
+			"source": "/(.*)",
+			"headers": [
+				{ "key": "X-Content-Type-Options", "value": "nosniff" },
+				{ "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+				{
+					"key": "Content-Security-Policy",
+					"value": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+				},
+				{ "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+			]
+		},
+		{
+			"source": "/images/(.*)",
+			"headers": [
+				{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+			]
+		}
+	]
 }

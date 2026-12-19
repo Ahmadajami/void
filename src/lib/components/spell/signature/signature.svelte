@@ -1,207 +1,40 @@
 <script lang="ts">
-	import { prefersReducedMotion } from 'svelte/motion';
-	import { asset } from '$app/paths';
-	import { cn } from '#lib/utils.js';
-	import { motion, type AnimationOptions, type Transition } from 'motion-sv';
-	import opentype from 'opentype.js';
-	import type { ClassValue, SVGAttributes } from 'svelte/elements';
-
-	type GlyphLike = {
-		advanceWidth?: number;
-		getPath: (
-			x: number,
-			y: number,
-			fontSize: number
-		) => {
-			toPathData: (decimalPlaces?: number) => string;
-		};
-	};
-
-	type FontLike = {
-		unitsPerEm: number;
-		forEachGlyph: (
-			text: string,
-			x: number,
-			y: number,
-			fontSize: number,
-			options: {
-				kerning?: boolean;
-				features?: {
-					liga?: boolean;
-					rlig?: boolean;
-				};
-			},
-			callback: (glyph: GlyphLike, glyphX: number, glyphY: number, glyphFontSize: number) => void
-		) => void;
-		getAdvanceWidth: (
-			text: string,
-			fontSize: number,
-			options: {
-				kerning?: boolean;
-				features?: {
-					liga?: boolean;
-					rlig?: boolean;
-				};
-			}
-		) => number;
-	};
-
-	type SignaturePath = {
-		id: string;
-		d: string;
-		delay: number;
-	};
-
-	interface SignatureProps extends SVGAttributes<SVGSVGElement> {
-		text?: string;
-		color?: string;
-		fontSize?: number;
-		duration?: number;
-		delay?: number;
-		class?: ClassValue;
-		inView?: boolean;
-		once?: boolean;
-	}
-
-	let height = 100;
-	let strokeTransition: AnimationOptions = {
-		type: 'tween',
-		ease: 'easeInOut'
-	};
-
-	let {
-		text = 'Signature',
-		color = 'currentColor',
-		fontSize = 14,
-		duration = 1.5,
-		delay = 0,
-		class: className,
-		inView = false,
-		once = true
-	}: SignatureProps = $props();
-
-	let paths = $state<SignaturePath[]>([]);
-	let width = $state(300);
-
-	let horizontalPadding = $derived(fontSize * 0.1);
-	let topMargin = $derived(Math.max(5, (height - fontSize) / 2));
-	let baseline = $derived(Math.min(height - 5, topMargin + fontSize));
-	let pathVariants = $derived({
-		hidden: { pathLength: 0, opacity: 1, fillOpacity: 0 },
-		visible: { pathLength: 1, opacity: 1, fillOpacity: 1 }
-	});
-
-	async function buildPaths(
-		signal: AbortSignal,
-		text: string,
-		fontSize: number,
-		horizontalPadding: number,
-		baseline: number,
-		delay: number
-	) {
-		try {
-			let response = await fetch(asset('LastoriaBoldRegular.otf'), { signal });
-
-			if (!response.ok) {
-				throw new Error(`Failed to load font: ${response.status}`);
-			}
-
-			let font = opentype.parse(await response.arrayBuffer()) as FontLike;
-			let nextPaths: SignaturePath[] = [];
-			let fontOptions = {
-				kerning: true,
-				features: {
-					liga: true,
-					rlig: true
-				}
-			};
-
-			font.forEachGlyph(
-				text,
-				horizontalPadding,
-				baseline,
-				fontSize,
-				fontOptions,
-				(glyph, glyphX, glyphY, glyphFontSize) => {
-					let pathData = glyph.getPath(glyphX, glyphY, glyphFontSize).toPathData(3).trim();
-
-					if (pathData) {
-						nextPaths.push({
-							id: `path-${nextPaths.length}`,
-							d: pathData,
-							delay: delay + nextPaths.length * 0.2
-						});
-					}
-				}
-			);
-
-			if (signal.aborted) {
-				return;
-			}
-
-			paths = nextPaths;
-			width = Math.max(
-				font.getAdvanceWidth(text, fontSize, fontOptions) + horizontalPadding * 2,
-				fontSize
-			);
-		} catch {
-			if (signal.aborted) {
-				return;
-			}
-
-			paths = [];
-			width = Math.max(text.length * fontSize * 0.6, fontSize * 2);
-		}
-	}
-
-	$effect(() => {
-		const controller = new AbortController();
-		void buildPaths(controller.signal, text, fontSize, horizontalPadding, baseline, delay);
-		return () => controller.abort();
-	});
-	function getTransition(pathDelay: number): Transition {
-		return {
-			pathLength: {
-				...strokeTransition,
-				delay: pathDelay,
-				duration
-			},
-			opacity: {
-				type: 'tween',
-				delay: pathDelay,
-				duration: 0.01
-			},
-			fillOpacity: {
-				type: 'tween',
-				delay: pathDelay + duration * 0.65,
-				duration: Math.min(0.25, duration * 0.35)
-			}
-		};
-	}
+	// Lastoria Bold outlines at 20 units, with two units of horizontal padding.
+	import paths from './void.json';
 </script>
 
-<motion.svg
-	{width}
-	{height}
-	viewBox={`0 0 ${width} ${height}`}
-	fill="none"
-	class={cn('overflow-visible', className)}
-	initial={prefersReducedMotion.current ? false : 'hidden'}
-	whileInView={inView ? 'visible' : undefined}
-	animate={inView ? undefined : 'visible'}
-	inViewOptions={{ once, amount: 0.35 }}
+<svg
+	class="h-full w-full overflow-visible"
+	aria-hidden="true"
+	viewBox="0 0 175.768 100"
+	stroke="currentColor"
+	fill="currentColor"
+	stroke-width="2"
+	stroke-linejoin="round"
 >
-	{#each paths as path (path.id)}
-		<motion.path
-			d={path.d}
-			stroke={color}
-			stroke-width={2}
-			fill={color}
-			variants={pathVariants}
-			transition={prefersReducedMotion.current ? { duration: 0 } : getTransition(path.delay)}
-			vector-effect="non-scaling-stroke"
-			stroke-linecap="butt"
-			stroke-linejoin="round"
-		/>
+	{#each paths as d, i (d)}
+		<path {d} pathLength="1" vector-effect="non-scaling-stroke" style:--delay={i * 0.2 + 's'} />
 	{/each}
-</motion.svg>
+</svg>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		path {
+			stroke-dasharray: 1;
+			animation: draw 0.8s ease-in-out var(--delay) backwards;
+		}
+	}
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+			fill-opacity: 0;
+		}
+		65% {
+			fill-opacity: 0;
+		}
+		to {
+			stroke-dashoffset: 0;
+			fill-opacity: 1;
+		}
+	}
+</style>

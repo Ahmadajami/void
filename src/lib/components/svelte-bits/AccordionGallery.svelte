@@ -222,16 +222,23 @@
 	onMount(() => {
 		ready = true;
 		let disposed = false;
-		if (!reduced.current) {
-			void import('gsap')
-				.then((module) => {
-					if (!disposed) gsap = module.gsap;
-				})
-				.catch(() => {
-					/* Native selection remains available without animation. */
-				});
-		}
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting || reduced.current) return;
+				observer.disconnect();
+				void import('gsap')
+					.then((module) => {
+						if (!disposed) gsap = module.gsap;
+					})
+					.catch(() => {
+						/* Native selection remains available without animation. */
+					});
+			},
+			{ rootMargin: '160px' }
+		);
+		if (rootEl) observer.observe(rootEl);
 		return () => {
+			observer.disconnect();
 			disposed = true;
 			tl?.kill();
 		};
@@ -302,6 +309,9 @@
 					<img
 						{@attach ref(imageRefs, i)}
 						src={item.image}
+						width="760"
+						height="510"
+						decoding="async"
 						alt={item.alt ?? item.label ?? ''}
 						loading="lazy"
 						draggable={false}

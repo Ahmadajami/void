@@ -3,6 +3,7 @@
 declare global {
 	interface ImportMetaEnv {
 		readonly VITE_SITE_ORIGIN?: string;
+		readonly VITE_DEFAULT_SITE_ORIGIN: string;
 	}
 
 	namespace App {

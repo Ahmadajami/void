@@ -1,5 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { useInView } from 'motion-sv';
+	import { mode } from 'mode-watcher';
+	import Lazy from '#lib/components/app/Lazy.svelte';
+	import { themeColor } from '#lib/site.js';
 	import Check from '@lucide/svelte/icons/check';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
@@ -10,6 +16,23 @@
 	import first from './art/vip-01.svg';
 	import second from './art/vip-02.svg';
 	import { section, label, description } from './styles.js';
+
+	let backdrop = $state<HTMLDivElement | null>(null);
+	const nearby = useInView(
+		() => backdrop,
+		() => ({ once: true, margin: '160px' })
+	);
+	const compact = new MediaQuery('(width < 768px)');
+	const light = $derived(mode.current === 'light');
+
+	async function loadLightning() {
+		try {
+			return (await import('#lib/components/svelte-bits/Lightning.svelte')).default;
+		} catch {
+			// Keep the global background visible when the optional effect cannot load.
+			return null;
+		}
+	}
 
 	const spaces = [
 		{ label: m.space_lounge(), image: lounge, link: '#visit', request: m.space_request(), alt: '' },
@@ -25,7 +48,32 @@
 	});
 </script>
 
-<section id="rooms" class={[section, 'pb-0!']} aria-labelledby="spaces-title">
+<section id="rooms" class={[section, 'relative isolate pb-0!']} aria-labelledby="spaces-title">
+	<div
+		bind:this={backdrop}
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-t-from-65% mask-t-to-100% mask-b-from-80% mask-b-to-100%"
+	>
+		{#if nearby.current && !prefersReducedMotion.current}
+			<Lazy
+				this={loadLightning}
+				color={themeColor}
+				lightMode={light}
+				bolts={compact.current ? 1 : 2}
+				spread={2.5}
+				angle={12}
+				fade={0.25}
+				opacity={light ? 0.35 : 0.48}
+				speed={0.35}
+				flicker={0}
+				branches={0.35}
+				dpr={1}
+				mouseInteraction={false}
+				clickStrike={false}
+				intro={false}
+			/>
+		{/if}
+	</div>
 	<div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
 		<div>
 			<p class={label}>{m.home_spaces()}</p>

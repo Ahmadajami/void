@@ -6,9 +6,21 @@
 	import { localizedPath, siteName, themeColor } from '#lib/site.js';
 	import type { LayoutProps } from './$types';
 	import { ModeWatcher } from 'mode-watcher';
+	import { lenis } from '#lib/lenis.ts';
 	import './layout.css';
+	import { onDestroy } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 
 	let { children }: LayoutProps = $props();
+
+	onDestroy(() => {
+		if (lenis) lenis.destroy();
+	});
+
+	afterNavigate(({ to, type }) => {
+		if (type === 'popstate' || to?.url.hash) return;
+		lenis?.scrollTo(0, { immediate: true });
+	});
 </script>
 
 <svelte:head>

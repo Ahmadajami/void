@@ -1,21 +1,71 @@
-<script lang="ts">
-	import { m } from '#lib/paraglide/messages.js';
-	import { onMount } from 'svelte';
+<script lang="ts" module>
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import MapPin from '@lucide/svelte/icons/map-pin';
-	import Sparkle from '@lucide/svelte/icons/sparkle';
 	import Utensils from '@lucide/svelte/icons/utensils';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+</script>
+
+<script lang="ts">
+	import { m } from '#lib/paraglide/messages.js';
+	import { getTextDirection } from '#lib/paraglide/runtime.js';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import Autoplay from 'embla-carousel-autoplay';
+	import * as Carousel from '#lib/components/ui/carousel/index.js';
+	import type { CarouselAPI } from '#lib/components/ui/carousel/context.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Lazy from '#lib/components/app/Lazy.svelte';
+	import { BoxReveal } from '#lib/components/magic/box-reveal/index.js';
 
 	const slides = ['controller', 'sign', 'latte'];
+	const autoplay = Autoplay({ delay: 5000, playOnInit: false });
+	let api = $state.raw<CarouselAPI>();
 	let current = $state(0);
-	const slide = $derived(slides[current]);
-	let interactive = $state(false);
-	onMount(() => {
-		interactive = true;
+	let paused = $state(false);
+	let hovered = $state(false);
+	const ribbonColor = '#b862ff';
+	const ribbonLabels = [
+		m.home_lounge(),
+		m.home_rooms(),
+		m.home_drinks(),
+		m.home_snacks(),
+		m.home_shisha()
+	];
+	const loadTextLoop = () =>
+		import('#lib/components/svelte-bits/TextLoop.svelte')
+			.then((module) => module.default)
+			.catch(() => null);
+	const playing = $derived(!paused && !hovered && !prefersReducedMotion.current);
+
+	function pause() {
+		paused = true;
+	}
+
+	function select(carousel: CarouselAPI) {
+		current = carousel.selectedScrollSnap();
+	}
+
+	$effect(() => {
+		const carousel = api;
+		if (!carousel) return;
+		carousel.on('select', select).on('pointerDown', pause);
+		return () => {
+			carousel.off('select', select).off('pointerDown', pause);
+		};
+	});
+
+	$effect(() => {
+		const carousel = api;
+		if (!carousel || !playing) return;
+		const play = () => autoplay.play();
+		play();
+		carousel.on('reInit', play);
+		return () => {
+			carousel.off('reInit', play);
+			autoplay.stop();
+		};
 	});
 
 	async function loadBall() {
@@ -33,10 +83,33 @@
 
 <div class="hero">
 	<div class="copy">
-		<p class="eyebrow"><MapPin size={16} aria-hidden="true" />{m.home_location()}</p>
-		<h1 class="text-start">{m.home_headline()} <bdi dir="ltr">VOID</bdi></h1>
-		<p class="intro">{m.home_intro()}</p>
-		<div class="actions">
+		<p
+			class="eyebrow motion-safe:animate-in motion-safe:animation-delay-100 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+		>
+			<MapPin size={16} aria-hidden="true" />{m.home_location()}
+		</p>
+		<h1 class="text-start">
+			<BoxReveal class="max-w-full" boxColor="var(--primary)" inViewMargin="0px" inline once>
+				{m.home_headline()}
+			</BoxReveal>&#32;
+			<BoxReveal
+				class="max-w-full min-[761px]:block"
+				boxColor="var(--primary)"
+				inViewMargin="0px"
+				inline
+				once
+			>
+				<bdi dir="ltr">VOID</bdi>
+			</BoxReveal>
+		</h1>
+		<p
+			class="intro motion-safe:animate-in motion-safe:animation-delay-300 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+		>
+			{m.home_intro()}
+		</p>
+		<div
+			class="actions motion-safe:animate-in motion-safe:animation-delay-450 motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+		>
 			<Button
 				href="#menu"
 				class="h-14 gap-3 rounded-full bg-primary px-7 text-base font-bold text-primary-foreground hover:bg-primary-hover"
@@ -48,7 +121,7 @@
 			</a>
 		</div>
 	</div>
-	<div class="artwork" aria-live="polite">
+	<div class="artwork">
 		<div class="plasma" aria-hidden="true">
 			<svelte:boundary>
 				<Lazy
@@ -65,56 +138,108 @@
 				{#snippet failed()}<!-- Keep the carousel usable if WebGL setup fails. -->{/snippet}
 			</svelte:boundary>
 		</div>
-		{#key slide}
-			<div class="frame" class:neon={slide === 'sign'}>
-				{#if slide === 'controller'}
-					<enhanced:img
-						src="./art/controller.png"
-						alt={m.home_controller()}
-						sizes="(max-width: 760px) 100vw, 58vw"
-						fetchpriority="high"
-					/>
-				{:else if slide === 'sign'}
-					<svg aria-hidden="true" class="absolute size-0">
-						<filter id="tube" color-interpolation-filters="sRGB">
-							<feColorMatrix
-								values="1.05 -1.34 .35 0 -.06 0 2.3 0 0 -1.26 0 -1.55 2 0 -.38 0 0 0 1 0"
-							/>
-							<feColorMatrix values="1 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 0 1 0" />
-						</filter>
-					</svg>
-					<enhanced:img
-						src="../../../static/Void-Logo.png"
-						alt={m.home_sign()}
-						sizes="(max-width: 800px) 100vw, 60vw"
-					/>
-				{:else}
-					<enhanced:img
-						src="./art/latte.png"
-						alt={m.home_latte()}
-						sizes="(max-width: 760px) 100vw, 58vw"
-					/>
-				{/if}
-			</div>
-		{/key}
+		<Carousel.Root
+			aria-label={m.home_gallery()}
+			aria-roledescription={m.home_carousel()}
+			opts={{
+				loop: true,
+				direction: getTextDirection(),
+				breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } }
+			}}
+			plugins={[autoplay]}
+			setApi={(instance: CarouselAPI | undefined) => {
+				api = instance;
+			}}
+			onmouseenter={() => (hovered = true)}
+			onmouseleave={() => (hovered = false)}
+		>
+			<Carousel.Content class="ms-0 touch-pan-y" aria-live={playing ? 'off' : 'polite'}>
+				{#each slides as slide, index (slide)}
+					<Carousel.Item
+						class="relative aspect-square ps-0"
+						aria-hidden={index !== current}
+						aria-roledescription={m.home_slide()}
+					>
+						<div class={['frame', { neon: slide === 'sign' }]}>
+							{#if slide === 'controller'}
+								<enhanced:img
+									src="./art/controller.jpeg"
+									alt={m.home_controller()}
+									sizes="(max-width: 760px) 100vw, 58vw"
+									draggable="false"
+									fetchpriority="high"
+								/>
+							{:else if slide === 'sign'}
+								<svg aria-hidden="true" class="absolute size-0">
+									<filter id="tube" color-interpolation-filters="sRGB">
+										<feColorMatrix
+											values="1.05 -1.34 .35 0 -.06 0 2.3 0 0 -1.26 0 -1.55 2 0 -.38 0 0 0 1 0"
+										/>
+										<feColorMatrix values="1 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0 0 1 0" />
+									</filter>
+								</svg>
+								<enhanced:img
+									src="../../../static/Void-Logo.png"
+									loading="lazy"
+									draggable="false"
+									alt={m.home_sign()}
+									sizes="(max-width: 800px) 100vw, 60vw"
+								/>
+							{:else}
+								<enhanced:img
+									src="./art/latte.png"
+									loading="lazy"
+									draggable="false"
+									alt={m.home_latte()}
+									sizes="(max-width: 760px) 100vw, 58vw"
+								/>
+							{/if}
+						</div>
+					</Carousel.Item>
+				{/each}
+			</Carousel.Content>
+		</Carousel.Root>
 	</div>
 	<div class="bar">
 		<a href="#rooms" class="scroll"><ArrowDown size={17} aria-hidden="true" />{m.home_scroll()}</a>
-		{#if interactive}
+		{#if api}
 			<div class="pager">
 				<span dir="ltr" aria-hidden="true">
 					0{current + 1} <i style:--step={current} style:--count={slides.length}></i>
 					0{slides.length}
 				</span>
+				{#if !prefersReducedMotion.current}
+					<button
+						type="button"
+						aria-label={paused ? m.home_play() : m.home_pause()}
+						onclick={() => (paused = !paused)}
+					>
+						{#if paused}
+							<Play size={20} aria-hidden="true" />
+						{:else}
+							<Pause size={20} aria-hidden="true" />
+						{/if}
+					</button>
+				{/if}
 				<button
+					type="button"
+					onfocus={pause}
 					aria-label={m.home_previous()}
-					onclick={() => (current = (current + slides.length - 1) % slides.length)}
+					onclick={() => {
+						pause();
+						api?.scrollPrev(prefersReducedMotion.current);
+					}}
 				>
 					<ArrowLeft size={20} aria-hidden="true" class="rtl:rotate-180" />
 				</button>
 				<button
+					type="button"
+					onfocus={pause}
 					aria-label={m.home_next()}
-					onclick={() => (current = (current + 1) % slides.length)}
+					onclick={() => {
+						pause();
+						api?.scrollNext(prefersReducedMotion.current);
+					}}
 				>
 					<ArrowRight size={20} aria-hidden="true" class="rtl:rotate-180" />
 				</button>
@@ -122,11 +247,43 @@
 		{/if}
 	</div>
 </div>
-<div class="ribbon" aria-hidden="true">
-	{#each [m.home_lounge(), m.home_rooms(), m.home_drinks(), m.home_snacks(), m.home_shisha()] as item (item)}
-		<Sparkle fill="currentColor" size={19} /><span>{item}</span>
-	{/each}
-	<Sparkle fill="currentColor" size={19} />
+<div class="ribbon-shell" style:--ribbon-color={ribbonColor}>
+	<div class="ribbon" aria-hidden="true">
+		{#each ribbonLabels as item (item)}
+			<bdi dir="ltr">✦</bdi><span>{item}</span>
+		{/each}
+		<bdi dir="ltr">✦</bdi>
+	</div>
+	{#if !prefersReducedMotion.current}
+		<svelte:boundary>
+			<Lazy
+				this={loadTextLoop}
+				className="ribbon-loop"
+				text={ribbonLabels.join(' V ')}
+				color="#000000"
+				shape="line"
+				speed={90}
+				direction="forward"
+				separator="V"
+				curviness={90}
+				tilt={0}
+				fontSize={24}
+				fontWeight={800}
+				letterSpacing={2}
+				uppercase
+				{ribbonColor}
+				ribbonWidth={90}
+				edgeFade={0}
+				cross={false}
+				crossAngle={16}
+				draggable={false}
+				scrollBoost={0}
+				outline={false}
+				pauseOnHover
+			/>
+			{#snippet failed()}{/snippet}
+		</svelte:boundary>
+	{/if}
 </div>
 
 <style>
@@ -315,31 +472,43 @@
 		background: var(--color-brand-text);
 		transform: translateX(calc(var(--step) * 100%));
 	}
+	.ribbon-shell {
+		position: relative;
+		background: var(--ribbon-color);
+		color: #14110e;
+		overflow: hidden;
+	}
+	.ribbon-shell:has(:global(.ribbon-loop)) .ribbon {
+		visibility: hidden;
+	}
+	.ribbon-shell :global(.ribbon-loop) {
+		position: absolute;
+		inset: 0;
+	}
+	.ribbon-shell :global(.ribbon-loop svg) {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		min-width: 760px;
+		transform: translate(-50%, -50%);
+	}
+	.ribbon-shell:dir(rtl) :global(.ribbon-loop svg) {
+		transform: translate(50%, -50%);
+	}
 	.ribbon {
-		background: var(--primary);
-		color: var(--primary-foreground);
 		padding-inline: 2vw;
 		overflow: hidden;
 		white-space: nowrap;
 		justify-content: space-around;
 		height: 60px;
-		font-size: clamp(1.15rem, 1.7vw, 2rem);
+		font-size: clamp(0.9rem, 1.3vw, 1.5rem);
 		font-weight: bold;
 		letter-spacing: normal;
 	}
-	.ribbon :global(svg) {
+	.ribbon bdi {
 		flex-shrink: 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.frame {
-			animation: arrive 0.6s ease-out;
-		}
-		@keyframes arrive {
-			from {
-				opacity: 0.3;
-				transform: translateY(10px) rotate(-3deg);
-			}
-		}
 		.pager i:after {
 			transition: transform 0.3s;
 		}
@@ -410,13 +579,20 @@
 
 	@media (max-width: 900px) {
 		.ribbon span:nth-of-type(n + 4),
-		.ribbon :global(svg:nth-of-type(n + 5)) {
+		.ribbon bdi:nth-of-type(n + 5) {
 			display: none;
 		}
 	}
 	@media (max-width: 500px) {
+		.pager span {
+			gap: 6px;
+			margin-inline-end: 0;
+		}
+		.pager i {
+			width: 15vw;
+		}
 		.ribbon span:nth-of-type(n + 3),
-		.ribbon :global(svg:nth-of-type(n + 4)) {
+		.ribbon bdi:nth-of-type(n + 4) {
 			display: none;
 		}
 		.actions .explore {

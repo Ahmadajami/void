@@ -32,7 +32,6 @@
 
 <style>
 	#menu {
-		background: var(--muted);
 		color: var(--foreground);
 		display: grid;
 		grid-template-columns: 44% 1fr;

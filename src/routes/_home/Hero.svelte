@@ -288,9 +288,6 @@
 
 <style>
 	.hero {
-		--spot: 69%;
-		background:
-			radial-gradient(ellipse at var(--spot) 50%, var(--accent), transparent 56%), var(--background);
 		color: var(--foreground);
 		position: relative;
 		isolation: isolate;
@@ -300,9 +297,6 @@
 		padding: 0 6vw;
 		overflow: hidden;
 		min-height: clamp(640px, calc(100svh - 144px), 950px);
-	}
-	.hero:dir(rtl) {
-		--spot: 31%;
 	}
 	.copy {
 		padding-block: clamp(3rem, 6vh, 6rem) 6.5rem;

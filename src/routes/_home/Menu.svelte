@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	const menu = [
 		[m.home_coffee(), m.home_mix()],
@@ -7,8 +8,16 @@
 	];
 </script>
 
-<section id="menu">
-	<div class="drink">
+<section
+	class={[
+		section,
+		'grid grid-cols-1 items-center min-[761px]:grid-cols-[44%_1fr] min-[761px]:gap-[7vw]'
+	]}
+	id="menu"
+>
+	<div
+		class="rounded-full [mask-image:radial-gradient(ellipse,currentColor_57%,transparent_72%)] max-[761px]:max-w-90 max-[761px]:justify-self-center dark:mix-blend-screen"
+	>
 		<enhanced:img
 			src="./art/latte.png"
 			alt={m.home_latte()}
@@ -17,42 +26,15 @@
 		/>
 	</div>
 	<div>
-		<p class="label">{m.home_menu()}</p>
-		<h2>{m.home_food()}</h2>
+		<p class={label}>{m.home_menu()}</p>
+		<h2 class={title}>{m.home_food()}</h2>
 		<div class="grid gap-6 pt-3">
-			{#each menu as [title, detail] (title)}
+			{#each menu as [item, detail] (item)}
 				<div class="border-t pt-6">
-					<h3>{title}</h3>
-					<p>{detail}</p>
+					<h3 class={subtitle}>{item}</h3>
+					<p class={description}>{detail}</p>
 				</div>
 			{/each}
 		</div>
 	</div>
 </section>
-
-<style>
-	#menu {
-		color: var(--foreground);
-		display: grid;
-		grid-template-columns: 44% 1fr;
-		align-items: center;
-		gap: 7vw;
-	}
-	.drink {
-		border-radius: 50%;
-		mask-image: radial-gradient(ellipse, #000 57%, transparent 72%);
-	}
-	:global(.dark) .drink {
-		mix-blend-mode: screen;
-	}
-	@media (max-width: 760px) {
-		#menu {
-			grid-template-columns: 100%;
-			gap: 0;
-		}
-		.drink {
-			max-width: 360px;
-			justify-self: center;
-		}
-	}
-</style>

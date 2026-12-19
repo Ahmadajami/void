@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { section, label, title, description } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	const questions = [
 		[m.home_where(), m.home_address()],
@@ -9,28 +10,15 @@
 	];
 </script>
 
-<section id="visit">
-	<p class="label">{m.home_questions()}</p>
-	<h2>{m.home_visit()}</h2>
+<section class={section} id="visit">
+	<p class={label}>{m.home_questions()}</p>
+	<h2 class={title}>{m.home_visit()}</h2>
 	{#each questions as [question, answer] (question)}
-		<details open={question === m.home_where() || question === m.home_how()}>
-			<summary>{question}</summary>
-			<p>{answer}</p>
+		<details class="border-t" open={question === m.home_where() || question === m.home_how()}>
+			<summary class="cursor-pointer py-5.5 text-[clamp(1.1rem,1.6vw,1.6rem)] font-semibold">
+				{question}
+			</summary>
+			<p class={[description, 'pb-8']}>{answer}</p>
 		</details>
 	{/each}
 </section>
-
-<style>
-	details {
-		border-top: 1px solid var(--border);
-	}
-	summary {
-		font-size: clamp(1.1rem, 1.6vw, 1.6rem);
-		font-weight: 600;
-		padding-block: 1.4rem;
-		cursor: pointer;
-	}
-	details p {
-		padding-bottom: 2rem;
-	}
-</style>

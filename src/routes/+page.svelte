@@ -9,7 +9,6 @@
 	import Menu from './_home/Menu.svelte';
 	import Visit from './_home/Visit.svelte';
 	import Footer from './_home/Footer.svelte';
-	import './_home/home.css';
 	const business = {
 		'@context': 'https://schema.org',
 		'@type': 'LocalBusiness',
@@ -34,10 +33,8 @@
 	{@html jsonLd}
 </svelte:head>
 
-<div class="homepage">
-	<Hero />
-	<Rooms />
-	<Menu />
-	<Visit />
-	<Footer />
-</div>
+<Hero />
+<Rooms />
+<Menu />
+<Visit />
+<Footer />

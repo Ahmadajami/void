@@ -333,7 +333,7 @@
 	h1:lang(en),
 	h1 bdi,
 	.ribbon:lang(en) {
-		font-family: Anton, 'Compact fallback', Impact, sans-serif;
+		font-family: var(--font-display);
 		font-weight: 400;
 		text-transform: uppercase;
 	}

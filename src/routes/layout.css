@@ -8,6 +8,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+	font-family: 'Compact fallback';
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+	size-adjust: 65%;
+}
+@font-face {
+	font-family: Anton;
+	src: url('./_home/art/anton.woff2') format('woff2');
+	font-display: swap;
+}
+
 :root {
 	color-scheme: light;
 	--radius: 0.625rem;
@@ -88,6 +99,7 @@
 }
 
 @theme inline {
+	--font-display: Anton, 'Compact fallback', Impact, sans-serif;
 	--font-sans: 'Inter Variable', sans-serif;
 	--font-mono: 'Fira Mono', monospace;
 	--color-primary-text: var(--color-brand-text);

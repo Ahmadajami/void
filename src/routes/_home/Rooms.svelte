@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	type Photo = { src: string; alt: string };
@@ -6,22 +7,33 @@
 		{ number: '01', intro: m.home_first(), request: m.home_request_one(), photos: [] },
 		{ number: '02', intro: m.home_second(), request: m.home_request_two(), photos: [] }
 	];
+	const frame =
+		'relative grid min-h-[clamp(16rem,26vw,30rem)] min-w-0 shrink-0 basis-full snap-start scroll-mt-24 content-center bg-secondary text-secondary-foreground';
 </script>
 
-<section id="rooms">
-	<p class="label">{m.home_spaces()}</p>
-	<h2>{m.home_play()}</h2>
-	<p class="lead">{m.home_seating()}</p>
-	<div class="choices">
-		{#each rooms as room (room.number)}<a class="choice" href={'#room-' + room.number}>
+<section class={section} id="rooms">
+	<p class={label}>{m.home_spaces()}</p>
+	<h2 class={title}>{m.home_room_heading()}</h2>
+	<p class={[description, 'mb-8 text-[clamp(1rem,1.4vw,1.25rem)]']}>{m.home_seating()}</p>
+	<div class="flex flex-wrap items-center gap-4">
+		{#each rooms as room (room.number)}<a
+				class="flex min-h-12 items-center gap-4 rounded-full bg-accent px-5 font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
+				href={'#room-' + room.number}
+			>
 				{m.home_room({ number: room.number })}<ArrowDown size={16} aria-hidden="true" />
 			</a>{/each}
 	</div>
-	{#each rooms as room (room.number)}
-		<article id={'room-' + room.number}>
-			<div>
-				<h3>{m.home_room({ number: room.number })}</h3>
-				<p>{room.intro}</p>
+	{#each rooms as room, index (room.number)}
+		<article
+			class={[
+				'mt-8 grid scroll-mt-24 grid-cols-1 items-center gap-4 border-t pt-8 min-[761px]:mt-12 min-[761px]:gap-[7vw] min-[761px]:pt-12',
+				index % 2 ? 'min-[761px]:grid-cols-[3fr_2fr]' : 'min-[761px]:grid-cols-[2fr_3fr]'
+			]}
+			id={'room-' + room.number}
+		>
+			<div class={{ 'min-[761px]:order-last': index % 2 === 1 }}>
+				<h3 class={subtitle}>{m.home_room({ number: room.number })}</h3>
+				<p class={description}>{room.intro}</p>
 				<a
 					class="inline-flex items-center gap-2 py-4 font-semibold text-primary-text hover:underline"
 					href="#visit"
@@ -31,20 +43,45 @@
 				</a>
 			</div>
 			<div class="min-w-0">
-				<div class="gallery" role="region" aria-label={m.home_gallery({ number: room.number })}>
+				<div
+					class="flex snap-x snap-mandatory [scrollbar-width:thin] [scrollbar-color:var(--primary)_var(--muted)] overflow-x-auto rounded-2xl"
+					role="region"
+					aria-label={m.home_room_gallery({ number: room.number })}
+				>
 					{#each room.photos as photo, i (photo.src)}
-						<figure id={'photo-' + room.number + '-' + i}>
-							<img src={photo.src} alt={photo.alt} loading="lazy" width="1200" height="750" />
+						<figure class={frame} id={'photo-' + room.number + '-' + i}>
+							<img
+								class="absolute inset-0 size-full object-cover"
+								src={photo.src}
+								alt={photo.alt}
+								loading="lazy"
+								width="1200"
+								height="750"
+							/>
 						</figure>
 					{:else}
-						<figure class="poster" id={'poster-' + room.number} dir="ltr">
-							<b aria-hidden="true">{room.number}</b>
-							<figcaption>VOID / VIP</figcaption>
+						<figure
+							class={[
+								frame,
+								'place-items-center overflow-hidden bg-radial from-primary/30 to-transparent'
+							]}
+							id={'poster-' + room.number}
+							dir="ltr"
+						>
+							<b
+								class="text-[clamp(7rem,15vw,17rem)] leading-none font-black tracking-[-0.09em] italic"
+								aria-hidden="true"
+							>
+								{room.number}
+							</b>
+							<figcaption class="text-xs font-bold tracking-[0.3em]">VOID / VIP</figcaption>
 						</figure>
 					{/each}
-					<figure class="ticket" id={'request-' + room.number}>
-						<figcaption class="label">{m.home_example()}</figcaption>
-						<blockquote>{room.request}</blockquote>
+					<figure class={[frame, 'gap-4 p-[10%]']} id={'request-' + room.number}>
+						<figcaption class={label}>{m.home_example()}</figcaption>
+						<blockquote class="text-[clamp(1.1rem,1.7vw,2rem)] leading-[1.55]">
+							{room.request}
+						</blockquote>
 					</figure>
 				</div>
 				<div class="flex flex-wrap gap-x-5 text-sm font-semibold text-primary-text">
@@ -59,132 +96,3 @@
 		</article>
 	{/each}
 </section>
-
-<style>
-	.ticket .label {
-		color: var(--color-brand-text);
-	}
-	.lead {
-		font-size: clamp(1rem, 1.4vw, 1.25rem);
-		margin-bottom: 2rem;
-	}
-	article {
-		display: grid;
-		grid-template-columns: 2fr 3fr;
-		align-items: center;
-		gap: 7vw;
-		border-top: 1px solid var(--border);
-		padding-top: 3rem;
-		margin-top: 3rem;
-	}
-	.gallery {
-		display: flex;
-		overflow-x: auto;
-		scroll-snap-type: x mandatory;
-		border-radius: 1rem;
-		scrollbar-width: thin;
-		scrollbar-color: var(--primary) var(--muted);
-	}
-	figure {
-		flex: 0 0 100%;
-		min-width: 0;
-		scroll-snap-align: start;
-		display: grid;
-		align-content: center;
-		position: relative;
-		color: var(--secondary-foreground);
-		background: var(--secondary);
-		min-height: clamp(16rem, 26vw, 30rem);
-	}
-	figure img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.poster {
-		isolation: isolate;
-		color: white;
-		overflow: hidden;
-		place-items: center;
-		background: radial-gradient(ellipse at 55% 45%, #7326c5, #0c0718 74%);
-	}
-	.poster::before {
-		content: '';
-		position: absolute;
-		inset: -70%;
-		background: repeating-radial-gradient(
-			ellipse closest-side,
-			#cea7ff99 0 1px,
-			transparent 2px 13px
-		);
-		transform: rotate(-35deg) scaleY(0.31);
-		z-index: -1;
-	}
-	article:nth-of-type(2) .poster {
-		background: radial-gradient(ellipse at 45% 55%, #4230b7, #09091a 75%);
-	}
-	article:nth-of-type(2) .poster::before {
-		transform: rotate(35deg) scaleY(0.4);
-	}
-	.poster b {
-		font-size: clamp(7rem, 15vw, 17rem);
-		font-weight: 900;
-		line-height: 1;
-		letter-spacing: -0.09em;
-		font-style: italic;
-		text-shadow: 0 0 40px #b187ff;
-	}
-	.poster figcaption {
-		letter-spacing: 0.3em;
-		font-size: 0.8rem;
-		font-weight: 700;
-	}
-	.ticket {
-		padding: 10%;
-		gap: 1rem;
-	}
-	blockquote {
-		font-size: clamp(1.1rem, 1.7vw, 2rem);
-		line-height: 1.55;
-	}
-	.choices,
-	.choice {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		flex-wrap: wrap;
-	}
-	.choice {
-		min-height: 46px;
-		background: var(--accent);
-		color: var(--accent-foreground);
-		padding: 0 1.2rem;
-		border-radius: 99px;
-		font-weight: 600;
-	}
-	.choice:hover {
-		background: var(--primary);
-		color: var(--primary-foreground);
-	}
-	@media (min-width: 761px) {
-		article:nth-of-type(2) {
-			grid-template-columns: 3fr 2fr;
-		}
-		article:nth-of-type(2) > div:first-child {
-			grid-column: 2;
-			grid-row: 1;
-		}
-	}
-	@media (max-width: 760px) {
-		article {
-			grid-template-columns: 100%;
-		}
-		article {
-			margin-top: 2rem;
-			padding-top: 2rem;
-			gap: 1rem;
-		}
-	}
-</style>

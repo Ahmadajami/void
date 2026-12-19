@@ -46,7 +46,6 @@
 		onSelect={(index: number) => (selected = index)}
 		height={460}
 		gap={16}
-		radius={20}
 		duration={0.45}
 		overlayColor="var(--primary-foreground)"
 		grayscale={false}
@@ -54,15 +53,16 @@
 		{#snippet caption(index: number, active: boolean)}
 			<span
 				aria-hidden="true"
-				class="pointer-events-none absolute inset-0 flex skew-x-3 flex-col justify-between px-5 py-3 text-start text-image-foreground md:py-6 rtl:-skew-x-3"
+				class="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 py-3 text-start text-image-foreground md:py-6"
 			>
 				<span
-					dir="ltr"
-					class="w-fit rounded-full bg-primary-foreground/70 px-2 py-1 font-mono text-xs"
+					class="w-fit skew-x-(--ag-angle) rounded-full bg-primary-foreground/70 px-2 py-1 font-mono text-xs rtl:-skew-x-(--ag-angle)"
 				>
-					0{index + 1} / 0{spaces.length}
+					<bdi dir="ltr">0{index + 1} / 0{spaces.length}</bdi>
 				</span>
-				<span class="flex items-center justify-between gap-1">
+				<span
+					class="flex skew-x-(--ag-angle) items-center justify-between gap-1 rtl:-skew-x-(--ag-angle)"
+				>
 					<bdi
 						class="text-[clamp(1.25rem,2.45vw,2.875rem)] leading-tight font-bold text-shadow-sm [&:lang(en)]:font-display [&:lang(en)]:font-normal [&:lang(en)]:uppercase"
 					>

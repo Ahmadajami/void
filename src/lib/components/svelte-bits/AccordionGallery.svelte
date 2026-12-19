@@ -64,7 +64,7 @@
 		textColor = 'var(--card-foreground)',
 		height = 460,
 		gap = 10,
-		radius = 16,
+		radius = 0,
 		expandRatio = 0.52,
 		orientation = 'horizontal',
 		duration = 0.6,
@@ -258,10 +258,11 @@
 	bind:this={rootEl}
 	class="flex {vertical
 		? 'flex-col'
-		: 'flex-row'} w-full max-w-full px-(--ag-inset) max-md:flex-col! {className}"
+		: 'flex-row'} w-full max-w-full px-(--ag-inset) [--ag-angle:12deg] max-md:flex-col! max-md:px-[calc(var(--ag-inset)*var(--ag-stack-share))] {className}"
 	style:gap="{gap}px"
 	style:height="{galleryHeight}px"
-	style:--ag-inset="calc({galleryHeight}px * tan(3deg) / 2)"
+	style:--ag-stack-share={count > 1 ? Math.max(ratio, (1 - ratio) / (count - 1)) : 1}
+	style:--ag-inset="calc({galleryHeight}px * tan(var(--ag-angle)) / 2)"
 	role="group"
 	aria-label={ariaLabel}
 >
@@ -271,7 +272,7 @@
 			this={link ? 'a' : 'button'}
 			role={link ? 'link' : 'button'}
 			{@attach ref(panelRefs, i)}
-			class="group relative block min-h-0 min-w-0 flex-[1_1_0] -skew-x-3 cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-background max-md:min-h-20 rtl:skew-x-3"
+			class="group relative block min-h-0 min-w-0 flex-[1_1_0] -skew-x-(--ag-angle) cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-background max-md:min-h-20 rtl:skew-x-(--ag-angle)"
 			style:border-radius="{radius}px"
 			style:flex-grow={!gsap ? (active === i ? grow : 1) : undefined}
 			type={link ? undefined : 'button'}
@@ -289,7 +290,7 @@
 			aria-label={item.label}
 		>
 			<span
-				class="absolute -inset-x-(--ag-inset) inset-y-0 grid skew-x-3 grid-cols-1 grid-rows-1 place-items-center rtl:-skew-x-3"
+				class="absolute -inset-x-(--ag-inset) inset-y-0 grid skew-x-(--ag-angle) grid-cols-1 grid-rows-1 place-items-center rtl:-skew-x-(--ag-angle)"
 			>
 				<span
 					{@attach ref(mediaRefs, i)}
@@ -318,7 +319,7 @@
 				{@render caption(i, i === active)}
 			{:else if showLabels}
 				<span
-					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex skew-x-3 items-center gap-3 rtl:-skew-x-3"
+					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex skew-x-(--ag-angle) items-center gap-3 rtl:-skew-x-(--ag-angle)"
 					aria-hidden="true"
 				>
 					<span

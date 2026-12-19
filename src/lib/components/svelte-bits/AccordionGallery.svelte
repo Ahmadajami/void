@@ -52,9 +52,9 @@
 	let {
 		items = DEFAULT_ITEMS,
 		defaultIndex = 2,
-		accentColor = '#ffffff',
-		overlayColor = '#0c0906',
-		textColor = '#ffffff',
+		accentColor = 'var(--primary)',
+		overlayColor = 'var(--card)',
+		textColor = 'var(--card-foreground)',
 		height = 460,
 		gap = 10,
 		radius = 16,
@@ -238,9 +238,8 @@
 		<svelte:element
 			this={item.link ? 'a' : 'div'}
 			{@attach ref(panelRefs, i)}
-			class="group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#110E0B] no-underline outline-none transform-3d origin-center [box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)] max-[520px]:min-h-21 max-[520px]:transform-none!"
+			class="group relative block min-h-0 min-w-0 flex-[1_1_0] origin-center cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none transform-3d focus-visible:ring-2 focus-visible:ring-ring max-[520px]:min-h-21 max-[520px]:transform-none!"
 			style:border-radius="{radius}px"
-			style:--ag-accent={accentColor}
 			style:will-change="flex-grow, transform"
 			href={item.link || undefined}
 			onclick={(e: MouseEvent) => handleClick(i, e)}
@@ -264,15 +263,18 @@
 						src={item.image}
 						alt={item.alt || item.label || ''}
 						draggable={false}
-						class="block h-full w-full select-none object-cover [-webkit-user-drag:none]"
+						class="block h-full w-full object-cover select-none [-webkit-user-drag:none]"
 					/>
 				</span>
-				<span class="pointer-events-none absolute inset-0" style:background={overlayBg} aria-hidden="true"
+				<span
+					class="pointer-events-none absolute inset-0"
+					style:background={overlayBg}
+					aria-hidden="true"
 				></span>
 			</span>
 			{#if showLabels}
 				<span
-					class="pointer-events-none absolute bottom-5 left-5 right-5 z-2 flex items-center gap-3"
+					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex items-center gap-3"
 					aria-hidden="true"
 				>
 					<span
@@ -283,7 +285,7 @@
 					></span>
 					<span
 						{@attach ref(textRefs, i)}
-						class="overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
+						class="overflow-hidden text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] text-ellipsis whitespace-nowrap opacity-0 text-shadow-sm"
 						style:color={textColor}
 					>
 						{item.label}

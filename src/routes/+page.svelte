@@ -5,6 +5,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { absoluteUrl, origin, siteName } from '#lib/site.js';
 	import Hero from './_home/Hero.svelte';
+	import GamingSpaces from './_home/GamingSpaces.svelte';
 	import Rooms from './_home/Rooms.svelte';
 	import Menu from './_home/Menu.svelte';
 	import Visit from './_home/Visit.svelte';
@@ -34,6 +35,7 @@
 </svelte:head>
 
 <Hero />
+<GamingSpaces />
 <Rooms />
 <Menu />
 <Visit />

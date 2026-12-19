@@ -1,0 +1,119 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import Check from '@lucide/svelte/icons/check';
+	import Plus from '@lucide/svelte/icons/plus';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import AccordionGallery from '#lib/components/svelte-bits/AccordionGallery.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import lounge from './art/lounge.svg';
+	import first from './art/vip-01.svg';
+	import second from './art/vip-02.svg';
+	import { section, label, description } from './styles.js';
+
+	const spaces = [
+		{ label: m.space_lounge(), image: lounge, link: '#visit', request: m.space_request(), alt: '' },
+		{ label: 'VIP 01', image: first, link: '#room-01', request: m.home_request_one(), alt: '' },
+		{ label: 'VIP 02', image: second, link: '#room-02', request: m.home_request_two(), alt: '' }
+	];
+	let selected = $state(0);
+	let current = $derived(spaces[selected]);
+	let preview: HTMLDialogElement;
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
+</script>
+
+<section id="rooms" class={[section, 'pb-0!']} aria-labelledby="spaces-title">
+	<div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+		<div>
+			<p class={label}>{m.home_spaces()}</p>
+			<h2
+				id="spaces-title"
+				class="mt-4 text-[clamp(2.45rem,6.8vw,6.5rem)] leading-[1.4] font-black text-balance [&:lang(en)]:font-display [&:lang(en)]:leading-[1.1] [&:lang(en)]:font-normal [&:lang(en)]:uppercase"
+			>
+				{m.space_pick()} <span class="text-primary-text">{m.space_spot()}</span>
+			</h2>
+		</div>
+		<p class={[description, 'lg:w-80']}>{ready ? m.space_guide() : m.home_seating()}</p>
+	</div>
+	<AccordionGallery
+		items={spaces}
+		ariaLabel={m.home_spaces()}
+		trigger="click"
+		defaultIndex={0}
+		onSelect={(index: number) => (selected = index)}
+		height={460}
+		gap={16}
+		radius={20}
+		duration={0.45}
+		overlayColor="var(--primary-foreground)"
+		grayscale={false}
+	>
+		{#snippet caption(index: number, active: boolean)}
+			<span
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-0 flex skew-x-3 flex-col justify-between px-5 py-3 text-start text-image-foreground md:py-6 rtl:-skew-x-3"
+			>
+				<span
+					dir="ltr"
+					class="w-fit rounded-full bg-primary-foreground/70 px-2 py-1 font-mono text-xs"
+				>
+					0{index + 1} / 0{spaces.length}
+				</span>
+				<span class="flex items-center justify-between gap-1">
+					<bdi
+						class="text-[clamp(1.25rem,2.45vw,2.875rem)] leading-tight font-bold text-shadow-sm [&:lang(en)]:font-display [&:lang(en)]:font-normal [&:lang(en)]:uppercase"
+					>
+						{spaces[index].label}
+					</bdi>
+					<span
+						class={[
+							'grid size-9 shrink-0 place-items-center rounded-full',
+							active ? 'bg-primary text-primary-foreground' : 'border bg-primary-foreground/70'
+						]}
+					>
+						{#if active}<Check size={18} />{:else}<Plus size={18} />{/if}
+					</span>
+				</span>
+			</span>
+		{/snippet}
+	</AccordionGallery>
+	<div class="flex flex-col gap-5 pt-7 md:flex-row md:items-center md:justify-between">
+		<div aria-live="polite" aria-atomic="true">
+			<h3 class="text-2xl font-bold"><bdi>{current.label}</bdi></h3>
+			<p class={description}>{selected === 0 ? m.space_rate() : m.space_vip_rate()}</p>
+			{#if selected !== 0}<a
+					href={'#room-0' + selected}
+					class="inline-flex min-h-11 items-center font-semibold text-primary-text hover:underline"
+				>
+					{m.home_room({ number: selected === 1 ? '01' : '02' })} ↓
+				</a>{/if}
+		</div>
+		{#if ready}
+			<Button
+				class="min-h-12 rounded-full px-5"
+				onclick={() => preview.showModal()}
+				aria-haspopup="dialog"
+			>
+				{m.space_preview()}
+				<ArrowUpRight class="rtl:-scale-x-100" aria-hidden="true" />
+			</Button>
+		{:else}
+			<a href="#visit" class="font-bold text-primary-text">{m.home_booking()}</a>
+		{/if}
+	</div>
+	<dialog
+		bind:this={preview}
+		aria-labelledby="preview-title"
+		class="fixed inset-0 m-auto w-[min(92%,30rem)] rounded-2xl border bg-popover p-6 text-popover-foreground shadow-xl backdrop:bg-primary-foreground/70"
+	>
+		<h3 id="preview-title" class="text-xl font-bold">{m.home_example()}</h3>
+		<blockquote class="my-5 rounded-xl bg-muted p-4 leading-relaxed">{current.request}</blockquote>
+		<p class={description}>{m.space_notice()}</p>
+		<form method="dialog" class="mt-6 flex justify-end">
+			<Button type="submit">{m.space_close()}</Button>
+		</form>
+	</dialog>
+</section>

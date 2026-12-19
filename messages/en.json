@@ -66,5 +66,15 @@
 	"home_lounge": "PS5 lounge",
 	"home_drinks": "Cold drinks",
 	"home_top": "Back to top",
-	"home_spaces": "Gaming spaces"
+	"home_spaces": "Gaming spaces",
+	"space_pick": "Pick your",
+	"space_spot": "spot.",
+	"space_guide": "Choose a PS5 couch or a private room to see how pricing works and preview a booking request.",
+	"space_lounge": "Main lounge",
+	"space_rate": "The hourly rate depends on how many people are playing.",
+	"space_vip_rate": "One hourly rate for the whole group. Ask for a set number of hours or open time.",
+	"space_preview": "Preview WhatsApp request",
+	"space_notice": "This is an example. Nothing was sent. The team confirms availability on WhatsApp.",
+	"space_close": "Close",
+	"space_request": "Hi VOID! Is a lounge couch for two players available this Thursday from 6 to 8 pm? How much would the two hours cost?"
 }

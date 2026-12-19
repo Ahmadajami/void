@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { section, label, title, description, subtitle } from './styles.js';
+	import { section, label, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	type Photo = { src: string; alt: string };
@@ -11,18 +11,8 @@
 		'relative grid min-h-[clamp(16rem,26vw,30rem)] min-w-0 shrink-0 basis-full snap-start scroll-mt-24 content-center bg-secondary text-secondary-foreground';
 </script>
 
-<section class={section} id="rooms">
-	<p class={label}>{m.home_spaces()}</p>
-	<h2 class={title}>{m.home_room_heading()}</h2>
-	<p class={[description, 'mb-8 text-[clamp(1rem,1.4vw,1.25rem)]']}>{m.home_seating()}</p>
-	<div class="flex flex-wrap items-center gap-4">
-		{#each rooms as room (room.number)}<a
-				class="flex min-h-12 items-center gap-4 rounded-full bg-accent px-5 font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
-				href={'#room-' + room.number}
-			>
-				{m.home_room({ number: room.number })}<ArrowDown size={16} aria-hidden="true" />
-			</a>{/each}
-	</div>
+<section class={[section, 'pt-0!']} aria-labelledby="vip-heading">
+	<h2 class="sr-only" id="vip-heading">{m.home_rooms()}</h2>
 	{#each rooms as room, index (room.number)}
 		<article
 			class={[

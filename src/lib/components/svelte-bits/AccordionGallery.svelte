@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { gsap } from 'gsap';
+	import type { Snippet } from 'svelte';
 
 	export interface AccordionGalleryItem {
 		image: string;
@@ -10,6 +10,9 @@
 
 	export interface AccordionGalleryProps {
 		items?: AccordionGalleryItem[];
+		ariaLabel?: string;
+		onSelect?: (index: number) => void;
+		caption?: Snippet<[number, boolean]>;
 		defaultIndex?: number;
 		accentColor?: string;
 		overlayColor?: string;
@@ -47,11 +50,14 @@
 </script>
 
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	let {
 		items = DEFAULT_ITEMS,
+		ariaLabel,
+		onSelect,
+		caption,
 		defaultIndex = 2,
 		accentColor = 'var(--primary)',
 		overlayColor = 'var(--card)',
@@ -78,27 +84,30 @@
 	const imageRefs: (HTMLElement | null)[] = [];
 	const barRefs: (HTMLElement | null)[] = [];
 	const textRefs: (HTMLElement | null)[] = [];
-	let tl: gsap.core.Timeline | null = null;
+	let gsap = $state.raw<typeof import('gsap').gsap>();
+	let tl: gsap.core.Timeline | undefined;
+	let ready = $state(false);
 	let firstRun = true;
 	let mediaSize = 320;
 
 	const vertical = $derived(orientation === 'vertical');
-	const narrow = new MediaQuery('(width < 520px)');
+	const narrow = new MediaQuery('(width < 768px)');
 	const stacked = $derived(vertical || narrow.current);
 	const galleryHeight = $derived(vertical ? Math.round(height * 1.6) : height);
 	const count = $derived(items.length);
 	let active = $state(untrack(() => Math.min(Math.max(defaultIndex, 0), items.length - 1)));
 
-	const prefersReduced =
-		typeof window !== 'undefined' && window.matchMedia
-			? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-			: false;
+	const reduced = new MediaQuery('(prefers-reduced-motion: reduce)');
+	const ratio = $derived(Math.min(Math.max(expandRatio, 0.2), 0.9));
+	const grow = $derived(count > 1 ? (ratio * (count - 1)) / (1 - ratio) : 1);
 
 	const overlayBg = $derived(
 		`linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${overlayColor} 78%, transparent) 100%), color-mix(in srgb, ${overlayColor} calc(var(--ag-dim, 0.35) * 100%), transparent)`
 	);
 
 	const layoutDeps = () => [
+		gsap,
+		reduced.current,
 		active,
 		count,
 		expandRatio,
@@ -115,13 +124,10 @@
 
 	const applyLayout = (animate: boolean) => {
 		const panels = panelRefs.slice(0, count);
-		if (!panels.length) return;
-
-		const r = Math.min(Math.max(expandRatio, 0.2), 0.9);
-		const grow = count > 1 ? (r * (count - 1)) / (1 - r) : 1;
+		if (!panels.length || !gsap) return;
 
 		tl?.kill();
-		const dur = animate && !prefersReduced ? duration : 0;
+		const dur = animate && !reduced.current ? duration : 0;
 		const timeline = gsap.timeline();
 
 		panels.forEach((panel, i) => {
@@ -159,7 +165,7 @@
 						x: stacked ? 0 : isActive ? 0 : shift,
 						y: stacked ? (isActive ? 0 : shift) : 0,
 						'--ag-gray': gray,
-						'--ag-dim': isActive ? 0 : 0.35,
+
 						duration: dur,
 						ease
 					},
@@ -171,7 +177,7 @@
 				if (isActive) {
 					timeline.to(
 						[bar, text],
-						{ opacity: 1, x: 0, duration: dur, ease, stagger: prefersReduced ? 0 : stagger },
+						{ opacity: 1, x: 0, duration: dur, ease, stagger: reduced.current ? 0 : stagger },
 						0
 					);
 				} else {
@@ -188,15 +194,14 @@
 		if (!el) return;
 		const g = gap;
 		const n = count;
-		const ratio = expandRatio;
+		const fraction = ratio;
 		const isVertical = stacked;
-		layoutDeps();
 
 		const measure = () => {
 			const rect = el.getBoundingClientRect();
 			const total = isVertical ? rect.height : rect.width;
 			const usable = Math.max(total - g * (n - 1), 120);
-			const size = Math.max(140, usable * Math.min(Math.max(ratio, 0.2), 0.9) * 1.22);
+			const size = Math.max(140, usable * fraction * 1.22);
 			mediaSize = size;
 			el.style.setProperty('--ag-media-size', `${size}px`);
 			untrack(() => applyLayout(!firstRun));
@@ -214,59 +219,73 @@
 		firstRun = false;
 	});
 
-	onDestroy(() => {
-		tl?.kill();
+	onMount(() => {
+		ready = true;
+		let disposed = false;
+		if (!reduced.current) {
+			void import('gsap')
+				.then((module) => {
+					if (!disposed) gsap = module.gsap;
+				})
+				.catch(() => {
+					/* Native selection remains available without animation. */
+				});
+		}
+		return () => {
+			disposed = true;
+			tl?.kill();
+		};
 	});
 
-	const handleEnter = (i: number) => {
-		if (trigger === 'hover') active = i;
-	};
+	function select(i: number) {
+		active = i;
+		onSelect?.(i);
+	}
 
-	const handleClick = (i: number, e: MouseEvent) => {
-		if (i !== active) {
-			e.preventDefault();
-			active = i;
-		}
-	};
-
-	const handleKeyDown = (i: number, e: KeyboardEvent) => {
-		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-			e.preventDefault();
-			active = (i + 1) % count;
-		} else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-			e.preventDefault();
-			active = (i - 1 + count) % count;
-		}
-	};
+	function handleKeyDown(i: number, e: KeyboardEvent) {
+		const rtl = rootEl?.matches(':dir(rtl)');
+		const next = stacked ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+		const prev = stacked ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+		if (e.key !== next && e.key !== prev) return;
+		e.preventDefault();
+		const index = (i + (e.key === next ? 1 : -1) + count) % count;
+		panelRefs[index]?.focus();
+		select(index);
+	}
 </script>
 
 <div
 	bind:this={rootEl}
 	class="flex {vertical
 		? 'flex-col'
-		: 'flex-row'} w-full max-w-full px-(--ag-inset) max-[520px]:flex-col! {className}"
+		: 'flex-row'} w-full max-w-full px-(--ag-inset) max-md:flex-col! {className}"
 	style:gap="{gap}px"
 	style:height="{galleryHeight}px"
 	style:--ag-inset="calc({galleryHeight}px * tan(3deg) / 2)"
-	role="list"
-	aria-label="Image accordion gallery"
+	role="group"
+	aria-label={ariaLabel}
 >
 	{#each items as item, i (i)}
-		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		{@const link = ready && onSelect ? undefined : item.link}
 		<svelte:element
-			this={item.link ? 'a' : 'div'}
+			this={link ? 'a' : 'button'}
+			role={link ? 'link' : 'button'}
 			{@attach ref(panelRefs, i)}
-			class="group relative block min-h-0 min-w-0 flex-[1_1_0] -skew-x-3 cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring max-[520px]:min-h-12 rtl:skew-x-3"
+			class="group relative block min-h-0 min-w-0 flex-[1_1_0] -skew-x-3 cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-background max-md:min-h-20 rtl:skew-x-3"
 			style:border-radius="{radius}px"
-			style:will-change="flex-grow"
-			href={item.link || undefined}
-			onclick={(e: MouseEvent) => handleClick(i, e)}
-			onmouseenter={() => handleEnter(i)}
-			onfocus={() => (active = i)}
+			style:flex-grow={!gsap ? (active === i ? grow : 1) : undefined}
+			type={link ? undefined : 'button'}
+			href={link}
+			onclick={() => select(i)}
+			onmouseenter={() => {
+				if (trigger === 'hover') select(i);
+			}}
+			onfocus={() => {
+				if (trigger === 'hover') select(i);
+			}}
 			onkeydown={(e: KeyboardEvent) => handleKeyDown(i, e)}
-			role="listitem"
-			tabindex={0}
-			aria-current={i === active ? 'true' : undefined}
+			aria-pressed={link ? undefined : i === active}
+			aria-current={link && i === active ? 'true' : undefined}
 			aria-label={item.label}
 		>
 			<span
@@ -274,7 +293,7 @@
 			>
 				<span
 					{@attach ref(mediaRefs, i)}
-					class="min-h-full min-w-full filter-[grayscale(var(--ag-gray,1))] perspective-[1400px]"
+					class="min-h-full min-w-full filter-[grayscale(var(--ag-gray,0))] perspective-[1400px]"
 					style:width={stacked ? '100%' : 'var(--ag-media-size, 320px)'}
 					style:height={stacked ? 'var(--ag-media-size, 320px)' : '100%'}
 					style:will-change="transform, filter"
@@ -282,31 +301,37 @@
 					<img
 						{@attach ref(imageRefs, i)}
 						src={item.image}
-						alt={item.alt || item.label || ''}
+						alt={item.alt ?? item.label ?? ''}
+						loading="lazy"
 						draggable={false}
 						class="block h-full w-full object-cover select-none [-webkit-user-drag:none]"
 					/>
 				</span>
 				<span
 					class="pointer-events-none absolute inset-0"
+					style:--ag-dim={active === i ? 0 : 0.35}
 					style:background={overlayBg}
 					aria-hidden="true"
 				></span>
 			</span>
-			{#if showLabels}
+			{#if caption}
+				{@render caption(i, i === active)}
+			{:else if showLabels}
 				<span
 					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex skew-x-3 items-center gap-3 rtl:-skew-x-3"
 					aria-hidden="true"
 				>
 					<span
 						{@attach ref(barRefs, i)}
-						class="h-6.5 w-0.75 flex-none rounded-[3px] opacity-0"
+						class="h-6.5 w-0.75 flex-none rounded-[3px]"
+						style:opacity={!gsap ? Number(active === i) : undefined}
 						style:background={accentColor}
 						style:box-shadow="0 0 12px color-mix(in srgb, {accentColor} 60%, transparent)"
 					></span>
 					<span
 						{@attach ref(textRefs, i)}
-						class="overflow-hidden text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] text-ellipsis whitespace-nowrap opacity-0 text-shadow-sm"
+						class="overflow-hidden text-[clamp(1rem,1.4vw,1.4rem)] font-semibold tracking-[0.01em] text-ellipsis whitespace-nowrap text-shadow-sm"
+						style:opacity={!gsap ? Number(active === i) : undefined}
 						style:color={textColor}
 					>
 						{item.label}

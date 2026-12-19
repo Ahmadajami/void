@@ -102,6 +102,7 @@
 	--font-display: Anton, 'Compact fallback', Impact, sans-serif;
 	--font-sans: 'Inter Variable', sans-serif;
 	--font-mono: 'Fira Mono', monospace;
+	--color-image-foreground: var(--color-white);
 	--color-primary-text: var(--color-brand-text);
 	--color-primary-active: var(--color-brand-active);
 	--color-primary-hover: var(--color-brand-hover);

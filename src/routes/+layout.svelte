@@ -38,7 +38,7 @@
 <div id="top" class="flex min-h-dvh flex-col">
 	<a
 		href="#main"
-		class="sr-only focus:not-sr-only focus:absolute focus:inset-s-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:p-3 focus:text-primary-foreground"
+		class="sr-only focus:not-sr-only focus:absolute focus:inset-s-4 focus:top-4 focus:z-60 focus:rounded-md focus:bg-primary focus:p-3 focus:text-primary-foreground"
 	>
 		{m.nav_skip_to_content()}
 	</a>

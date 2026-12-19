@@ -1,5 +1,9 @@
+import { onMount } from 'svelte';
+
 class ScrollState {
 	#scrolled = $state(false);
+	#y = $state(0);
+	#scrollingDown = $state(false);
 
 	readonly #downThreshold: number;
 	readonly #upThreshold: number;
@@ -8,20 +12,32 @@ class ScrollState {
 		this.#downThreshold = downThreshold;
 		this.#upThreshold = upThreshold ?? downThreshold / 2;
 
-		$effect(() => {
+		onMount(() => {
+			let lastScrollY = Math.max(0, window.scrollY);
 			const handleScroll = () => {
-				const y = window.scrollY;
+				const y = Math.max(0, window.scrollY);
+				if (y !== lastScrollY) this.#scrollingDown = y > lastScrollY;
+				lastScrollY = y;
+				this.#y = y;
 				// Hysteresis Logic: Only update scrolled state when crossing thresholds in the appropriate direction
 				this.#scrolled = this.#scrolled
 					? y > this.#upThreshold // currently scrolled → only reset below upThreshold
 					: y > this.#downThreshold; // currently not scrolled → only set above downThreshold
 			};
 
-			window.addEventListener("scroll", handleScroll, { passive: true });
+			window.addEventListener('scroll', handleScroll, { passive: true });
 			handleScroll();
 
-			return () => window.removeEventListener("scroll", handleScroll);
+			return () => window.removeEventListener('scroll', handleScroll);
 		});
+	}
+
+	get y(): number {
+		return this.#y;
+	}
+
+	get scrollingDown(): boolean {
+		return this.#scrollingDown;
 	}
 
 	get scrolled(): boolean {

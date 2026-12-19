@@ -22,6 +22,8 @@
 <header
 	class="sticky top-0 z-40 border-b bg-background text-foreground"
 	class:scrolled={scroll.scrolled}
+	class:shy={scroll.scrollingDown && scroll.y > 200}
+	class:floating={scroll.y > 300}
 >
 	<nav
 		aria-label={m.nav_main()}
@@ -79,6 +81,17 @@
 	}
 	header:has(:global(details[open])) {
 		position: relative;
+	}
+	header.shy:not(:focus-within, :has(:global(details[open]))) {
+		translate: 0 -100%;
+	}
+	.floating {
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		header {
+			transition: translate 200ms ease;
+		}
 	}
 	.scrolled {
 		background: color-mix(in oklch, var(--background) 92%, transparent);

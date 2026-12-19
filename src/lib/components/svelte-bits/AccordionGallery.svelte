@@ -48,6 +48,7 @@
 
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	let {
 		items = DEFAULT_ITEMS,
@@ -74,6 +75,7 @@
 	let rootEl = $state<HTMLDivElement | null>(null);
 	const panelRefs: (HTMLElement | null)[] = [];
 	const mediaRefs: (HTMLElement | null)[] = [];
+	const imageRefs: (HTMLElement | null)[] = [];
 	const barRefs: (HTMLElement | null)[] = [];
 	const textRefs: (HTMLElement | null)[] = [];
 	let tl: gsap.core.Timeline | null = null;
@@ -81,6 +83,9 @@
 	let mediaSize = 320;
 
 	const vertical = $derived(orientation === 'vertical');
+	const narrow = new MediaQuery('(width < 520px)');
+	const stacked = $derived(vertical || narrow.current);
+	const galleryHeight = $derived(vertical ? Math.round(height * 1.6) : height);
 	const count = $derived(items.length);
 	let active = $state(untrack(() => Math.min(Math.max(defaultIndex, 0), items.length - 1)));
 
@@ -99,7 +104,8 @@
 		expandRatio,
 		duration,
 		ease,
-		vertical,
+		stacked,
+		narrow.current,
 		tilt,
 		parallax,
 		grayscale,
@@ -125,10 +131,23 @@
 			const bar = barRefs[i];
 			const text = textRefs[i];
 
-			const rot = isActive ? 0 : i < active ? tilt : -tilt;
-			const rotProp = vertical ? { rotateX: -rot } : { rotateY: rot };
+			timeline.to(panel, { flexGrow: isActive ? grow : 1, duration: dur, ease }, 0);
 
-			timeline.to(panel, { flexGrow: isActive ? grow : 1, ...rotProp, duration: dur, ease }, 0);
+			const image = imageRefs[i];
+			if (image) {
+				const rot = isActive || narrow.current ? 0 : i < active ? tilt : -tilt;
+				timeline.to(
+					image,
+					{
+						rotateX: stacked ? -rot : 0,
+						rotateY: stacked ? 0 : rot,
+						scale: rot ? 1.06 : 1,
+						duration: dur,
+						ease
+					},
+					0
+				);
+			}
 
 			if (media) {
 				const drift = Math.max(-1.5, Math.min(1.5, active - i));
@@ -137,10 +156,8 @@
 				timeline.to(
 					media,
 					{
-						xPercent: -50,
-						yPercent: -50,
-						x: vertical ? 0 : isActive ? 0 : shift,
-						y: vertical ? (isActive ? 0 : shift) : 0,
+						x: stacked ? 0 : isActive ? 0 : shift,
+						y: stacked ? (isActive ? 0 : shift) : 0,
 						'--ag-gray': gray,
 						'--ag-dim': isActive ? 0 : 0.35,
 						duration: dur,
@@ -172,7 +189,7 @@
 		const g = gap;
 		const n = count;
 		const ratio = expandRatio;
-		const isVertical = vertical;
+		const isVertical = stacked;
 		layoutDeps();
 
 		const measure = () => {
@@ -227,9 +244,10 @@
 	bind:this={rootEl}
 	class="flex {vertical
 		? 'flex-col'
-		: 'flex-row'} w-full max-w-full perspective-[1400px] max-[520px]:flex-col! max-[520px]:perspective-none {className}"
+		: 'flex-row'} w-full max-w-full px-(--ag-inset) max-[520px]:flex-col! {className}"
 	style:gap="{gap}px"
-	style:height={vertical ? `${Math.round(height * 1.6)}px` : `${height}px`}
+	style:height="{galleryHeight}px"
+	style:--ag-inset="calc({galleryHeight}px * tan(3deg) / 2)"
 	role="list"
 	aria-label="Image accordion gallery"
 >
@@ -238,9 +256,9 @@
 		<svelte:element
 			this={item.link ? 'a' : 'div'}
 			{@attach ref(panelRefs, i)}
-			class="group relative block min-h-0 min-w-0 flex-[1_1_0] origin-center cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none transform-3d focus-visible:ring-2 focus-visible:ring-ring max-[520px]:min-h-21 max-[520px]:transform-none!"
+			class="group relative block min-h-0 min-w-0 flex-[1_1_0] -skew-x-3 cursor-pointer overflow-hidden bg-card no-underline shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring max-[520px]:min-h-12 rtl:skew-x-3"
 			style:border-radius="{radius}px"
-			style:will-change="flex-grow, transform"
+			style:will-change="flex-grow"
 			href={item.link || undefined}
 			onclick={(e: MouseEvent) => handleClick(i, e)}
 			onmouseenter={() => handleEnter(i)}
@@ -251,15 +269,18 @@
 			aria-current={i === active ? 'true' : undefined}
 			aria-label={item.label}
 		>
-			<span class="absolute inset-0 overflow-hidden rounded-[inherit]">
+			<span
+				class="absolute -inset-x-(--ag-inset) inset-y-0 grid skew-x-3 grid-cols-1 grid-rows-1 place-items-center rtl:-skew-x-3"
+			>
 				<span
 					{@attach ref(mediaRefs, i)}
-					class="absolute top-1/2 left-1/2 filter-[grayscale(var(--ag-gray,1))]"
-					style:width={vertical ? '100%' : 'var(--ag-media-size, 320px)'}
-					style:height={vertical ? 'var(--ag-media-size, 320px)' : '100%'}
+					class="min-h-full min-w-full filter-[grayscale(var(--ag-gray,1))] perspective-[1400px]"
+					style:width={stacked ? '100%' : 'var(--ag-media-size, 320px)'}
+					style:height={stacked ? 'var(--ag-media-size, 320px)' : '100%'}
 					style:will-change="transform, filter"
 				>
 					<img
+						{@attach ref(imageRefs, i)}
 						src={item.image}
 						alt={item.alt || item.label || ''}
 						draggable={false}
@@ -274,7 +295,7 @@
 			</span>
 			{#if showLabels}
 				<span
-					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex items-center gap-3"
+					class="pointer-events-none absolute right-5 bottom-5 left-5 z-2 flex skew-x-3 items-center gap-3 rtl:-skew-x-3"
 					aria-hidden="true"
 				>
 					<span

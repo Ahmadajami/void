@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>VOID • Gaming spaces</title>
+	<style>
+		@font-face {
+			font-family: Anton;
+			src: url('src/routes/_home/art/anton.woff2');
+		}
+		* {
+			box-sizing: border-box;
+		}
+		html {
+			--bg: #101014;
+			--fg: #faf9ff;
+			--line: #ffffff25;
+			--mute: #bcb9c8;
+			--brand: #bd8aff;
+			--card: #1a1921;
+			background: var(--bg);
+			color: var(--fg);
+			font:
+				16px Arial,
+				sans-serif;
+		}
+		html.light {
+			--bg: #faf9fe;
+			--fg: #19151f;
+			--line: #19152026;
+			--mute: #605765;
+			--brand: #7425bb;
+			--card: white;
+		}
+		body {
+			margin: auto;
+			width: min(90%, 1260px);
+		}
+		button {
+			font: inherit;
+			color: inherit;
+			background: none;
+			cursor: pointer;
+			border: none;
+			padding: 0;
+		}
+		button:focus-visible {
+			outline: 3px solid var(--brand);
+			outline-offset: 4px;
+		}
+		header,
+		nav,
+		.intro,
+		.bottom,
+		.caption,
+		.row {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			justify-content: space-between;
+		}
+		header {
+			height: 76px;
+			border-bottom: 1px solid var(--line);
+		}
+		.logo {
+			font:
+				italic 34px Anton,
+				Impact,
+				sans-serif;
+			letter-spacing: -1px;
+		}
+		nav button,
+		.close {
+			border-radius: 50px;
+			border: 1px solid var(--line);
+			height: 44px;
+			min-width: 44px;
+			padding: 0 14px;
+		}
+		nav {
+			gap: 8px;
+		}
+		.intro {
+			margin: clamp(38px, 6vh, 84px) 0 32px;
+			align-items: flex-end;
+		}
+		small {
+			font: bold 12px monospace;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			color: var(--brand);
+		}
+		small:before {
+			content: '';
+			display: inline-block;
+			width: 28px;
+			border-top: 2px solid;
+			vertical-align: middle;
+			margin-inline-end: 12px;
+		}
+		h1,
+		h2,
+		p {
+			margin: 0;
+		}
+		h1 {
+			font:
+				400 clamp(56px, 6.8vw, 105px)/1.1 Anton,
+				Impact,
+				sans-serif;
+			margin-top: 15px;
+			text-transform: uppercase;
+		}
+		em {
+			color: var(--brand);
+			font-style: normal;
+		}
+		p {
+			line-height: 1.55;
+			color: var(--mute);
+		}
+		.intro p {
+			max-width: 315px;
+			margin-bottom: 4px;
+		}
+		.gallery {
+			display: flex;
+			gap: 14px;
+		}
+		.panel {
+			flex: 1 1 0;
+			min-width: 0;
+			isolation: isolate;
+			position: relative;
+			overflow: hidden;
+			height: clamp(365px, 49vh, 575px);
+			border-radius: 20px;
+			color: white;
+			text-align: start;
+			transition: flex-grow 0.45s ease;
+			box-shadow: inset 0 0 0 1px #ffffff29;
+		}
+		.panel[aria-pressed='true'] {
+			flex-grow: 2.2;
+			outline: 2px solid var(--brand);
+			outline-offset: 2px;
+		}
+		.panel:focus-visible {
+			outline: 3px dashed var(--brand);
+			outline-offset: 5px;
+		}
+		.panel svg,
+		.panel:before {
+			position: absolute;
+			inset: 0;
+			z-index: -2;
+			width: 100%;
+			height: 100%;
+		}
+		.panel:before {
+			content: '';
+			z-index: -1;
+			background: linear-gradient(#07061470, transparent 30%, transparent 55%, #090616fa);
+		}
+		.panel[aria-pressed='false'] svg {
+			filter: saturate(0.47) brightness(0.78);
+		}
+		.num {
+			position: absolute;
+			top: 22px;
+			inset-inline-start: 22px;
+			font: 14px monospace;
+			letter-spacing: 0.1em;
+		}
+		.caption {
+			position: absolute;
+			inset: auto 6% 6%;
+			gap: 4px;
+		}
+		.name {
+			font:
+				clamp(25px, 2.75vw, 46px)/1.18 Anton,
+				Impact,
+				sans-serif;
+			text-transform: uppercase;
+		}
+		.icon {
+			display: grid;
+			place-items: center;
+			background: #ffffff19;
+			border: 1px solid #ffffff69;
+			border-radius: 50%;
+			width: 42px;
+			height: 42px;
+			flex: none;
+			font-size: 23px;
+		}
+		[aria-pressed='true'] .icon,
+		.primary {
+			background: #c394ff;
+			color: #191027;
+			border: none;
+		}
+		.bottom {
+			padding: 26px 0;
+			border-bottom: 1px solid var(--line);
+		}
+		.bottom p {
+			margin-top: 5px;
+		}
+		.primary {
+			border-radius: 60px;
+			padding: 16px 24px;
+			font-weight: bold;
+			flex: none;
+		}
+		.primary:hover {
+			background: #d4b5ff;
+		}
+		footer {
+			color: var(--mute);
+			font-size: 13px;
+			padding: 18px 0 36px;
+		}
+		dialog {
+			border: 1px solid var(--line);
+			border-radius: 22px;
+			background: var(--card);
+			color: inherit;
+			width: min(92%, 470px);
+			padding: 26px;
+		}
+		dialog::backdrop {
+			background: #060311bf;
+		}
+		blockquote {
+			margin: 20px 0;
+			padding: 18px;
+			background: var(--bg);
+			border-radius: 12px;
+			line-height: 1.6;
+		}
+		:lang(ar) {
+			letter-spacing: normal;
+		}
+		h1:lang(ar),
+		.name:lang(ar) {
+			font-family: Tahoma, Arial, sans-serif;
+			font-weight: 900;
+			line-height: 1.4;
+		}
+		@media (max-width: 850px) {
+			.intro,
+			.bottom {
+				flex-direction: column;
+				align-items: stretch;
+			}
+			.intro p {
+				max-width: 100%;
+			}
+			.gallery {
+				flex-direction: column;
+				height: 550px;
+			}
+			.panel {
+				min-height: 0;
+				flex-basis: 0;
+			}
+			.panel[aria-pressed='true'] {
+				flex-grow: 3.2;
+			}
+			.caption {
+				inset: auto 18px 16px;
+			}
+			.num {
+				top: 12px;
+				inset-inline-start: 18px;
+				font-size: 11px;
+			}
+			.name {
+				font-size: 26px;
+			}
+			h1 {
+				font-size: clamp(39px, 10vw, 68px);
+			}
+			.intro {
+				margin: 28px 0 20px;
+			}
+			.panel[aria-pressed='false']:before {
+				background: #09061788;
+			}
+		}
+		@media (prefers-reduced-motion: reduce) {
+			* {
+				transition: none !important;
+			}
+		}
+	</style>
+	<header>
+		<bdi class="logo" dir="ltr">VOID</bdi>
+		<nav>
+			<button id="lang">العربية</button><button id="theme" aria-label="Toggle theme">☼</button>
+		</nav>
+	</header>
+	<main>
+		<section aria-labelledby="heading">
+			<div class="intro">
+				<div>
+					<small id="label"></small>
+					<h1 id="heading"></h1>
+				</div>
+				<p id="guide"></p>
+			</div>
+			<div class="gallery"></div>
+			<div class="bottom">
+				<div aria-live="polite">
+					<h2 id="choice"></h2>
+					<p id="detail"></p>
+				</div>
+				<button class="primary" id="request"></button>
+			</div>
+		</section>
+	</main>
+	<footer></footer>
+	<dialog aria-labelledby="preview">
+		<div class="row">
+			<h2 id="preview"></h2>
+			<form method="dialog"><button class="close">×</button></form>
+		</div>
+		<blockquote></blockquote>
+		<p></p>
+	</dialog>
+	<script>
+		const $ = (s) => document.querySelector(s);
+		const copy = [
+			[
+				'Gaming spaces',
+				'Pick your <em>spot.</em>',
+				'Choose a PS5 couch or a private room to see how pricing works and preview a booking request.',
+				['Main lounge', 'VIP 01', 'VIP 02'],
+				'The hourly rate depends on how many people are playing.',
+				'One hourly rate for the whole group. Ask for a set number of hours or open time.',
+				'Preview WhatsApp request ↗',
+				'WhatsApp preview',
+				'Example only. Nothing is sent. Staff confirm availability on WhatsApp.',
+				'Design preview · Illustrations stand in for venue photos.',
+				'Toggle theme',
+				'Close'
+			],
+			[
+				'مساحات اللعب',
+				'اختار <em>مكانك.</em>',
+				'اختار كنبة بالصالة أو غرفة خاصة لتشوف كيف بتنحسب الأجرة وتعاين رسالة الحجز.',
+				['الصالة الرئيسية', 'VIP 01', 'VIP 02'],
+				'أجرة الساعة بتختلف حسب عدد اللاعبين.',
+				'أجرة الساعة وحدة لكل الشلّة. فيك تحدّد عدد الساعات أو تخلي الوقت مفتوح.',
+				'عاين رسالة الواتساب ↖',
+				'رسالة الواتساب',
+				'هاد مثال بس، ما رح تنبعت أي رسالة. الفريق بأكّدلك الحجز عالواتساب.',
+				'معاينة للتصميم · الرسومات مؤقتة لحد ما نضيف صور المحل.',
+				'تغيير المظهر',
+				'إغلاق'
+			]
+		];
+		let ar = 0,
+			active = 0;
+		function scene(i) {
+			const c = ['#b777ff', '#59d9ff', '#ff7abe'][i];
+			const screen = (x, y, w) =>
+				`<g transform="translate(${x} ${y}) scale(${w / 300})"><rect x="-8" y="-8" width="316" height="182" rx="7" fill="#080817" stroke="${c}" stroke-width="2"/><rect width="300" height="166" fill="url(#sky${i})"/><circle cx="150" cy="79" r="45" fill="#fff0d9"/><path d="M0 46L65 102 95 77 165 120 244 65 300 87V166H0" fill="#422967"/><path d="M0 95L82 121 160 116 218 111 300 78V166H0" fill="#161529"/><path d="M144 116L62 166M156 116L238 166M150 145V163M150 127V135" stroke="${c}" stroke-width="4"/></g>`;
+			const seat = (x) =>
+				`<g transform="translate(${x} 0)"><rect x="0" y="356" width="228" height="120" rx="23" fill="#100f22" stroke="${c}"/><rect x="14" y="320" width="200" height="119" rx="24" fill="url(#seat${i})" stroke="${c}"/><rect x="43" y="337" width="142" height="37" rx="15" fill="#121126"/><path d="M28 387H199M28 395H199" stroke="${c}" opacity=".4"/></g>`;
+			return `<svg aria-hidden="true" viewBox="0 0 760 510" preserveAspectRatio="xMidYMid slice"><defs>
+<linearGradient id="sky${i}" x2="0" y2="1"><stop stop-color="#321760"/><stop offset=".56" stop-color="${c}"/><stop offset="1" stop-color="#ffc090"/></linearGradient>
+<linearGradient id="seat${i}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".12" stop-color="#30294c"/><stop offset="1" stop-color="#0d0a1c"/></linearGradient>
+<radialGradient id="glow${i}"><stop stop-color="${c}"/><stop offset="1" stop-color="#100e24"/></radialGradient></defs>
+<rect width="760" height="510" fill="url(#glow${i})"/>
+<path fill="#0a091a" d="M0 0H760L661 92H99Z M0 510H760L661 329H99Z"/>
+<path fill="none" stroke="${c}" stroke-width="5" d="M28 0L118 81H642L732 0M196 0L239 49H521L564 0M0 32L88 105V317L0 429M760 32L672 105V317L760 429"/>
+<path stroke="${c}" stroke-width="3" d="M0 391L99 329H661L760 391M0 135L88 173M760 135L672 173"/>
+${i === 0 ? [83, 289, 495].map((x) => screen(x, 146, 182)).join('') : screen(220, 113, 320)}
+<path d="M114 295H646V314H114Z" fill="#09081b" stroke="${c}"/>
+${(i === 0 ? [33, 266, 499] : i === 1 ? [150, 382] : [266]).map(seat).join('')}</svg>`;
+		}
+		function render() {
+			const t = copy[ar];
+			document.documentElement.lang = ar ? 'ar' : 'en';
+			document.documentElement.dir = ar ? 'rtl' : 'ltr';
+			$('#lang').textContent = ar ? 'English' : 'العربية';
+			$('#theme').ariaLabel = t[10];
+			$('#label').textContent = t[0];
+			$('#heading').innerHTML = t[1];
+			$('#guide').textContent = t[2];
+			$('.gallery').innerHTML = t[3]
+				.map(
+					(name, i) =>
+						`<button class="panel" aria-pressed="false">${scene(i)}<span class="num" dir="ltr">0${i + 1} / 03</span><span class="caption"><bdi class="name">${name}</bdi><span class="icon" aria-hidden="true">+</span></span></button>`
+				)
+				.join('');
+			document.querySelectorAll('.panel').forEach((b, i) => (b.onclick = () => pick(i)));
+			$('#request').textContent = t[6];
+			$('#preview').textContent = t[7];
+			$('dialog p').textContent = t[8];
+			$('footer').textContent = t[9];
+			$('.close').ariaLabel = t[11];
+			pick(active);
+		}
+		function pick(i) {
+			active = i;
+			document.querySelectorAll('.panel').forEach((b, j) => {
+				b.setAttribute('aria-pressed', i === j);
+				b.querySelector('.icon').textContent = i === j ? '✓' : '+';
+			});
+			const t = copy[ar],
+				name = t[3][i];
+			$('#choice').textContent = name;
+			$('#detail').textContent = t[i ? 5 : 4];
+			$('blockquote').textContent = ar
+				? `مرحبا VOID، فينا نحجز ${i ? 'غرفة ' + name : 'كنبة بالصالة للاعبين'} يوم الخميس من الساعة ٦ للـ٨ المسا؟ وقديش بتكلّف الساعتين؟`
+				: `Hi VOID! Is ${i ? name : 'a main lounge couch for two players'} available Thursday from 6 to 8 pm? How much would the two hours cost?`;
+		}
+		$('#lang').onclick = () => {
+			ar = 1 - ar;
+			render();
+		};
+		$('#theme').onclick = () =>
+			($('#theme').textContent = document.documentElement.classList.toggle('light') ? '☾' : '☼');
+		$('#request').onclick = () => $('dialog').showModal();
+		render();
+	</script>
+</html>

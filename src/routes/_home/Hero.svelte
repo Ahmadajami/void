@@ -54,10 +54,11 @@
 				<Lazy
 					this={loadBall}
 					preset="plasma"
-					color="#FF3E00"
+					color=" #b862ff"
 					size={0.9}
 					crackle={0.85}
 					fill={0.5}
+					motion="orbit"
 					interactive
 					hoverStrength={0.7}
 				/>

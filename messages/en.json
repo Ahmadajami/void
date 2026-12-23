@@ -21,6 +21,7 @@
 	"home_visit": "Plan your visit",
 	"home_sign": "Violet neon VOID sign",
 	"home_room_heading": "Pick your room",
+	"home_rates": "How much does it cost to play?",
 	"home_seating": "In the main lounge, the hourly price for a couch depends on how many people are playing. For a private session, each VIP room has its own hourly rate for the whole group.",
 	"home_room": "VIP room {number}",
 	"home_first": "Have a start time in mind? Ask for Room 01 by number and include the day and how many hours you want to play.",
@@ -76,5 +77,17 @@
 	"space_preview": "Preview WhatsApp request",
 	"space_notice": "This is an example. Nothing was sent. The team confirms availability on WhatsApp.",
 	"space_close": "Close",
-	"space_request": "Hi VOID! Is a lounge couch for two players available this Thursday from 6 to 8 pm? How much would the two hours cost?"
+	"space_request": "Hi VOID! Is a lounge couch for two players available this Thursday from 6 to 8 pm? How much would the two hours cost?",
+	"booking_seat": "Seating",
+	"booking_players": "Players",
+	"booking_date": "Date",
+	"booking_time": "Start time in Damascus",
+	"booking_open": "Open session",
+	"booking_hours": "Whole hours",
+	"booking_build": "Prepare WhatsApp message",
+	"booking_couch": "Lounge couch (players: {players})",
+	"booking_length": "Duration in hours: {hours}",
+	"booking_message": "Hi VOID! Can I book the following? {seat} · {date} at {time} · {duration}. What’s the hourly rate?",
+	"booking_note": "Copy this draft into WhatsApp. Nothing has been sent.",
+	"menu_service": "For guests inside VOID"
 }

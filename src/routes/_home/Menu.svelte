@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import Coffee from '@lucide/svelte/icons/coffee';
+	import { Utensils } from '@lucide/svelte';
+	import Wind from '@lucide/svelte/icons/wind';
 	const menu = [
-		[m.home_coffee(), m.home_mix()],
-		[m.home_snacks(), m.home_order()],
-		[m.home_shisha(), m.home_flavor()]
-	];
+		[Coffee, m.home_coffee(), m.home_mix()],
+		[Utensils, m.home_snacks(), m.home_order()],
+		[Wind, m.home_shisha(), m.home_flavor()]
+	] as const;
 </script>
 
 <section
@@ -16,7 +19,7 @@
 	id="menu"
 >
 	<div
-		class="rounded-full [mask-image:radial-gradient(ellipse,currentColor_57%,transparent_72%)] max-[761px]:max-w-90 max-[761px]:justify-self-center dark:mix-blend-screen"
+		class="rounded-full mask-[radial-gradient(ellipse,currentColor_57%,transparent_72%)] max-[761px]:max-w-90 max-[761px]:justify-self-center dark:mix-blend-screen"
 	>
 		<enhanced:img
 			src="./art/latte.png?w=360;480;600;720;900;1080;1254"
@@ -29,12 +32,21 @@
 		<p class={label}>{m.home_menu()}</p>
 		<h2 class={title}>{m.home_food()}</h2>
 		<div class="grid gap-6 pt-3">
-			{#each menu as [item, detail] (item)}
-				<div class="border-t pt-6">
-					<h3 class={subtitle}>{item}</h3>
-					<p class={description}>{detail}</p>
+			{#each menu as [Icon, item, detail] (item)}
+				<div class="flex gap-4 border-t pt-6">
+					<Icon class="mt-1 shrink-0 text-primary-text" aria-hidden="true" />
+					<div>
+						<h3 class={subtitle}>{item}</h3>
+						<p class={description}>{detail}</p>
+					</div>
 				</div>
 			{/each}
+			<a
+				href="#visit"
+				class="w-fit py-3 font-semibold text-primary-text underline underline-offset-4"
+			>
+				{m.menu_service()} · {m.home_visit()}
+			</a>
 		</div>
 	</div>
 </section>

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { section, label, description, subtitle } from './styles.js';
+	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import { ArrowDown } from '@lucide/svelte';
 	type Photo = { src: string; alt: string };
 	const rooms: { number: string; intro: string; request: string; photos: Photo[] }[] = [
 		{ number: '01', intro: m.home_first(), request: m.home_request_one(), photos: [] },
@@ -12,7 +12,9 @@
 </script>
 
 <section class={[section, 'pt-0!']} aria-labelledby="vip-heading">
-	<h2 class="sr-only" id="vip-heading">{m.home_rooms()}</h2>
+	<p class={label}>{m.home_rooms()}</p>
+	<h2 class={title} id="vip-heading">{m.home_room_heading()}</h2>
+	<p class={description}>{m.home_seating()}</p>
 	{#each rooms as room, index (room.number)}
 		<article
 			class={[
@@ -34,7 +36,7 @@
 			</div>
 			<div class="min-w-0">
 				<div
-					class="flex snap-x snap-mandatory [scrollbar-width:thin] [scrollbar-color:var(--primary)_var(--muted)] overflow-x-auto rounded-2xl"
+					class="flex snap-x snap-mandatory scrollbar-thin [scrollbar-color:var(--primary)_var(--muted)] overflow-x-auto rounded-2xl"
 					role="region"
 					aria-label={m.home_room_gallery({ number: room.number })}
 				>
@@ -53,13 +55,13 @@
 						<figure
 							class={[
 								frame,
-								'place-items-center overflow-hidden bg-radial from-primary/30 to-transparent'
+								'place-items-center overflow-hidden bg-radial from-primary/30 to-transparent before:absolute before:inset-4 before:rounded-xl before:border before:border-primary/40'
 							]}
 							id={'poster-' + room.number}
 							dir="ltr"
 						>
 							<b
-								class="text-[clamp(7rem,15vw,17rem)] leading-none font-black tracking-[-0.09em] italic"
+								class="font-display text-[clamp(7rem,15vw,17rem)] leading-none font-black tracking-[-0.09em] italic"
 								aria-hidden="true"
 							>
 								{room.number}

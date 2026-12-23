@@ -332,7 +332,8 @@ void main() {
 </script>
 
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { untrack } from 'svelte';
+	import { mountRenderer, backingRatio } from './renderer.svelte.js';
 
 	type Props = {
 		color?: string;
@@ -413,7 +414,9 @@ void main() {
 	let canvasEl = $state<HTMLCanvasElement>();
 	let engine: { refresh: () => void } | null = null;
 
-	onMount(() => {
+	mountRenderer(() => paused, setup);
+
+	function setup() {
 		const canvas = canvasEl;
 		if (!canvas) return;
 		const gl = canvas.getContext('webgl2', {
@@ -423,8 +426,8 @@ void main() {
 		});
 		if (!gl) return;
 
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-		const program = gl.createProgram() as WebGLProgram;
+		const program = gl.createProgram();
+		if (!program) return;
 		gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
 		gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
 		gl.linkProgram(program);
@@ -459,7 +462,7 @@ void main() {
 
 		const resize = () => {
 			const rect = canvas.getBoundingClientRect();
-			const ratio = Math.min(settings.dpr ?? window.devicePixelRatio ?? 1, 2);
+			const ratio = backingRatio(rect.width, rect.height, settings.dpr ?? 1);
 			view.width = Math.max(1, rect.width);
 			view.height = Math.max(1, rect.height);
 			view.left = rect.left;
@@ -546,7 +549,7 @@ void main() {
 
 		const frame = (now: number) => {
 			raf = 0;
-			if (disposed || !visible || document.hidden) return;
+			if (disposed || !visible || document.hidden || settings.paused) return;
 			const s = settings;
 			const dt = Math.min(0.05, (now - last) / 1000 || 0);
 			last = now;
@@ -576,7 +579,12 @@ void main() {
 		};
 
 		const wake = () => {
-			if (raf || disposed || !visible || document.hidden) return;
+			if (disposed || !visible || document.hidden || settings.paused) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+				return;
+			}
+			if (raf) return;
 			last = performance.now();
 			raf = requestAnimationFrame(frame);
 		};
@@ -632,30 +640,27 @@ void main() {
 
 		const resizeObserver = new ResizeObserver(() => {
 			resize();
-			draw(performance.now());
 			wake();
 		});
 		resizeObserver.observe(canvas);
 
 		const visibilityObserver = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
-			if (visible) wake();
+			wake();
 		});
 		visibilityObserver.observe(canvas);
 
 		const onVisibility = () => {
-			if (!document.hidden) wake();
+			wake();
 		};
 		document.addEventListener('visibilitychange', onVisibility);
 
 		resize();
-		draw(performance.now());
 		wake();
 
 		engine = {
 			refresh: () => {
 				resize();
-				draw(performance.now());
 				wake();
 			}
 		};
@@ -673,7 +678,7 @@ void main() {
 			gl.deleteProgram(program);
 			engine = null;
 		};
-	});
+	}
 
 	$effect(() => {
 		void [

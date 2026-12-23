@@ -222,7 +222,6 @@
 	const MAX_ARCS = 4;
 	const MAX_PARTICLES = 40000;
 	const STATE_WIDTH = 256;
-	const PIXEL_BUDGET = 4.5e6;
 	const INTRO_SECONDS = 2.2;
 	const SETTLE_SECONDS = 7;
 	const WHITE: Rgb = [1, 1, 1];
@@ -884,7 +883,7 @@
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { mountRenderer, backingRatio } from './renderer.svelte.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	interface CrystalizedBallProps
@@ -898,6 +897,7 @@
 		hoverStrength?: number;
 		intro?: boolean;
 		paused?: boolean;
+		dpr?: number;
 		class?: string;
 	}
 
@@ -925,6 +925,7 @@
 		hoverStrength = 0.7,
 		intro = true,
 		paused = false,
+		dpr = 1,
 		class: className = '',
 		...rest
 	}: CrystalizedBallProps = $props();
@@ -970,7 +971,7 @@
 		wake?.();
 	});
 
-	onMount(() => {
+	mountRenderer(() => paused, () => {
 		const container = containerEl;
 		if (!container) return undefined;
 
@@ -1249,7 +1250,7 @@
 		const applyResize = () => {
 			width = Math.max(1, container.clientWidth);
 			height = Math.max(1, container.clientHeight);
-			renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+			renderer.dpr = backingRatio(width, height, dpr);
 			renderer.setSize(width, height);
 			sceneTarget.setSize(gl.canvas.width, gl.canvas.height);
 		};
@@ -1274,11 +1275,11 @@
 
 		const frame = (now: number) => {
 			raf = 0;
+			if (!alive || !visible || document.hidden || settings?.paused) return;
 			if (resizePending) {
 				resizePending = false;
 				applyResize();
 			}
-			if (!alive) return;
 			const s = settings;
 			const dt = Math.min(0.05, Math.max(1 / 240, (now - last) / 1000));
 			last = now;
@@ -1462,7 +1463,12 @@
 		};
 
 		const start = () => {
-			if (raf || !visible || !alive) return;
+			if (!visible || !alive || document.hidden || settings?.paused) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+				return;
+			}
+			if (raf) return;
 			last = performance.now();
 			raf = requestAnimationFrame(frame);
 		};
@@ -1519,7 +1525,7 @@
 		};
 
 		const onVisibility = () => {
-			if (!document.hidden) start();
+			start();
 		};
 
 		window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -1537,7 +1543,14 @@
 		});
 		intersectionObserver.observe(container);
 
-		wake = start;
+		let lastDpr = dpr;
+		wake = () => {
+			if (lastDpr !== dpr) {
+				lastDpr = dpr;
+				resizePending = true;
+			}
+			start();
+		};
 		resize();
 
 		return () => {

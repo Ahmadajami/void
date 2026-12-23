@@ -12,6 +12,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getTextDirection } from '#lib/paraglide/runtime.js';
 	import { mode } from 'mode-watcher';
+	import { sectionMotion } from './motion.svelte.js';
 	import { canAnimateWebGL } from './webgl.js';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import Autoplay from 'embla-carousel-autoplay';
@@ -20,6 +21,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Lazy from '#lib/components/app/Lazy.svelte';
 
+	let root = $state<HTMLElement>();
+	const motion = sectionMotion(() => root);
+	let ribbon = $state<HTMLElement>();
+	const loop = sectionMotion(() => ribbon);
 	const slides = ['controller', 'sign', 'latte'];
 	const autoplay = Autoplay({ delay: 5000, playOnInit: false });
 	let api = $state.raw<CarouselAPI>();
@@ -38,7 +43,7 @@
 		import('#lib/components/svelte-bits/TextLoop.svelte')
 			.then((module) => module.default)
 			.catch(() => null);
-	const playing = $derived(!paused && !hovered && !prefersReducedMotion.current);
+	const playing = $derived(!paused && !hovered && motion.active);
 
 	function pause() {
 		paused = true;
@@ -91,12 +96,13 @@
 	}
 </script>
 
-<div class="hero">
-	{#if !prefersReducedMotion.current}
+<div bind:this={root} class="hero">
+	{#if motion.load}
 		<div class="hero-background" aria-hidden="true">
 			<svelte:boundary>
 				<Lazy
 					this={loadLightStreaks}
+					paused={!motion.active}
 					dpr={1}
 					opacity={0.45}
 					fade={0.3}
@@ -142,11 +148,14 @@
 			</a>
 		</div>
 	</div>
-	<div class="artwork">
-		{#if !prefersReducedMotion.current}<div class="plasma" aria-hidden="true">
+	<div class="artwork" class:active={motion.active}>
+		<div class="halo" aria-hidden="true"></div>
+		{#if motion.load}<div class="plasma" aria-hidden="true">
 				<svelte:boundary>
 					<Lazy
 						this={loadBall}
+						paused={!motion.active}
+						dpr={1}
 						preset="plasma"
 						color="#b862ff"
 						size={0.9}
@@ -272,14 +281,14 @@
 		{/if}
 	</div>
 </div>
-<div class="ribbon-shell" style:--ribbon-color={ribbonColor}>
+<div bind:this={ribbon} class="ribbon-shell" style:--ribbon-color={ribbonColor}>
 	<div class="ribbon" aria-hidden="true">
 		{#each ribbonLabels as item (item)}
 			<bdi dir="ltr">✦</bdi><span>{item}</span>
 		{/each}
 		<bdi dir="ltr">✦</bdi>
 	</div>
-	{#if !prefersReducedMotion.current}
+	{#if loop.load}
 		<svelte:boundary>
 			<Lazy
 				this={loadTextLoop}
@@ -457,6 +466,30 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+	.halo {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			circle closest-side,
+			transparent 60%,
+			rgb(184 98 255 / 10%) 80%,
+			transparent 98%
+		);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.halo {
+			animation: pulse 4s ease-in-out infinite alternate;
+			animation-play-state: paused;
+		}
+		.artwork.active .halo {
+			animation-play-state: running;
+		}
+	}
+	@keyframes pulse {
+		to {
+			opacity: 0.55;
+		}
 	}
 	.plasma {
 		position: absolute;

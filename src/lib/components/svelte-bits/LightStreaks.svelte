@@ -344,7 +344,8 @@ void main() {
 </script>
 
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { untrack } from 'svelte';
+	import { mountRenderer, backingRatio } from './renderer.svelte.js';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes, ClassValue } from 'svelte/elements';
@@ -581,13 +582,11 @@ void main() {
 			const s = settings;
 			const width = canvas.width;
 			const height = canvas.height;
-			const cssWidth = Math.max(1, container.clientWidth);
-			const cssHeight = Math.max(1, container.clientHeight);
 			gl.bindVertexArray(vao);
 			allocate(scene, width, height);
 			levels.forEach((pair, index) => {
-				const levelWidth = Math.max(1, Math.round(cssWidth / 2 ** (index + 1)));
-				const levelHeight = Math.max(1, Math.round(cssHeight / 2 ** (index + 1)));
+				const levelWidth = Math.max(1, Math.round(width / 2 ** (index + 1)));
+				const levelHeight = Math.max(1, Math.round(height / 2 ** (index + 1)));
 				allocate(pair[0], levelWidth, levelHeight);
 				allocate(pair[1], levelWidth, levelHeight);
 			});
@@ -689,7 +688,7 @@ void main() {
 
 		const frame = (now: number) => {
 			raf = 0;
-			if (!visible || document.hidden) return;
+			if (!visible || document.hidden || settings.paused) return;
 			const s = settings;
 			const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
 			last = now;
@@ -729,17 +728,22 @@ void main() {
 		};
 
 		const wake = () => {
-			if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+			if (settings.paused || !visible || document.hidden) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+				last = 0;
+				return;
+			}
+			if (!raf) raf = requestAnimationFrame(frame);
 		};
 
 		const resize = () => {
 			const s = settings;
 			const width = Math.max(1, container.clientWidth);
 			const height = Math.max(1, container.clientHeight);
-			const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+			const ratio = backingRatio(width, height, s.dpr || 1);
 			canvas.width = Math.max(1, Math.round(width * ratio));
 			canvas.height = Math.max(1, Math.round(height * ratio));
-			render();
 			wake();
 		};
 
@@ -788,10 +792,7 @@ void main() {
 		resizeObserver.observe(container);
 		const intersection = new IntersectionObserver((entries) => {
 			visible = entries.some((entry) => entry.isIntersecting);
-			if (visible) {
-				last = 0;
-				wake();
-			}
+			wake();
 		});
 		intersection.observe(container);
 		window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -810,7 +811,6 @@ void main() {
 				resize();
 				return;
 			}
-			if (!raf) render();
 			wake();
 		};
 
@@ -847,13 +847,16 @@ void main() {
 		setup();
 	};
 
-	onMount(() => {
-		setup();
-		return () => {
-			teardown?.();
-			teardown = null;
-		};
-	});
+	mountRenderer(
+		() => paused,
+		() => {
+			setup();
+			return () => {
+				teardown?.();
+				teardown = null;
+			};
+		}
+	);
 
 	$effect(() => {
 		void settings;

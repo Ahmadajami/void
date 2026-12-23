@@ -222,6 +222,7 @@
 	onMount(() => {
 		ready = true;
 		let disposed = false;
+		if (typeof IntersectionObserver === 'undefined') return;
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (!entry.isIntersecting || reduced.current) return;

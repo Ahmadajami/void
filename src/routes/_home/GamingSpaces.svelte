@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { sectionMotion } from './motion.svelte.js';
 	import { canAnimateWebGL } from './webgl.js';
-	import { prefersReducedMotion } from 'svelte/motion';
+
 	import { MediaQuery } from 'svelte/reactivity';
 
 	import { mode } from 'mode-watcher';
@@ -18,20 +19,8 @@
 	import second from './art/vip-02.svg';
 	import { section, label, description } from './styles.js';
 
-	let nearby = $state(false);
-	function observeBackdrop(node: HTMLElement) {
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					nearby = true;
-					observer.disconnect();
-				}
-			},
-			{ rootMargin: '160px' }
-		);
-		observer.observe(node);
-		return () => observer.disconnect();
-	}
+	let root = $state<HTMLElement>();
+	const motion = sectionMotion(() => root);
 	const compact = new MediaQuery('(width < 768px)');
 	const light = $derived(mode.current === 'light');
 
@@ -59,15 +48,20 @@
 	});
 </script>
 
-<section id="rooms" class={[section, 'relative isolate pb-0!']} aria-labelledby="spaces-title">
+<section
+	bind:this={root}
+	id="rooms"
+	class={[section, 'relative isolate pb-0!']}
+	aria-labelledby="spaces-title"
+>
 	<div
-		{@attach observeBackdrop}
 		aria-hidden="true"
 		class="pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-t-from-65% mask-t-to-100% mask-b-from-80% mask-b-to-100%"
 	>
-		{#if nearby && !prefersReducedMotion.current}
+		{#if motion.load}
 			<Lazy
 				this={loadLightning}
+				paused={!motion.active}
 				color={themeColor}
 				lightMode={light}
 				bolts={compact.current ? 3 : 4}

@@ -498,17 +498,22 @@
 			}
 			if (boosting) window.addEventListener('scroll', onScroll, { capture: true, passive: true });
 
+			let visible = false;
+			const sync = () => {
+				if (visible && !document.hidden) start();
+				else stop();
+			};
 			const observer =
-				typeof IntersectionObserver !== 'undefined'
-					? new IntersectionObserver(([entry]) => {
-							if (entry.isIntersecting) start();
-							else stop();
-						})
-					: null;
-			if (observer) observer.observe(root);
-			else start();
-
+				typeof IntersectionObserver === 'undefined'
+					? null
+					: new IntersectionObserver(([entry]) => {
+							visible = entry.isIntersecting;
+							sync();
+						});
+			observer?.observe(root);
+			document.addEventListener('visibilitychange', sync);
 			return () => {
+				document.removeEventListener('visibilitychange', sync);
 				observer?.disconnect();
 				stop();
 				gsap.killTweensOf(hover);

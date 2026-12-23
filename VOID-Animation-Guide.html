@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Void • Animation field guide</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: auto;
+			max-width: 940px;
+			padding: 5vw;
+			background: #101016;
+			color: #ebebf6;
+			font: 17px/1.6 system-ui;
+		}
+		header,
+		section {
+			padding: 2rem 0;
+			border-bottom: 1px solid #393845;
+		}
+		h1 {
+			font-size: clamp(2.4rem, 7vw, 5rem);
+			letter-spacing: -0.06em;
+			line-height: 1;
+			margin: 1rem 0;
+		}
+		h2 {
+			line-height: 1.2;
+			letter-spacing: -0.03em;
+		}
+		p {
+			max-width: 72ch;
+			color: #cccbd9;
+		}
+		strong,
+		summary,
+		small,
+		output {
+			color: #b8f6d8;
+		}
+		code,
+		small {
+			font-family: monospace;
+			overflow-wrap: anywhere;
+		}
+		small {
+			letter-spacing: 0.1em;
+		}
+		pre,
+		aside {
+			background: #21202c;
+			border-radius: 12px;
+			padding: 1rem;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		pre {
+			font-size: 14px;
+		}
+		summary {
+			cursor: pointer;
+			padding: 0.5rem 0;
+		}
+		input {
+			width: 100%;
+			accent-color: #c39aff;
+		}
+		aside {
+			border-left: 4px solid #c39aff;
+		}
+		article {
+			display: grid;
+			grid-template-columns: minmax(7rem, 1fr) 3fr;
+			gap: 1rem;
+			border-top: 1px solid #393845;
+			padding: 0.85rem 0;
+		}
+		b {
+			color: #d3b2ff;
+		}
+	</style>
+	<header>
+		<small>VOID / ENGINEERING NOTES &nbsp; • &nbsp; d4ed76f</small>
+		<h1>When does motion start?</h1>
+		<p>
+			The page makes three separate decisions. Is the browser capable? Is the section close enough
+			to download its code? Is it visible enough to play?
+		</p>
+		<aside>
+			<strong>GSAP lazy loading works.</strong> On a 390 × 844 viewport, the ribbon starts at about
+			843 pixels. It already qualifies on arrival, so seeing GSAP in the initial network log is
+			expected.
+		</aside>
+	</header>
+	<section>
+		<small>01 / PRODUCTION TEST</small>
+		<h2>What Chrome actually did</h2>
+		<p>
+			Fresh headless Chrome contexts against the production preview. I tracked individual JavaScript
+			requests and sampled the SVG ribbon’s startOffset roughly 650 ms apart. Each row describes one
+			page load.
+		</p>
+		<article>
+			<b>English /</b
+			><span
+				>One GSAP request. The offset advanced from 108 to 166.5, held at 186.03 offscreen and
+				reached 195.03 after resizing and returning.</span
+			>
+		</article>
+		<article>
+			<b>Arabic /ar</b
+			><span
+				>RTL remained active. One GSAP request. The offset advanced from 107.01 to 165.42, held at
+				183.51 offscreen and resumed at 190.98.</span
+			>
+		</article>
+		<article>
+			<b>Short window</b
+			><span
+				>At 390 × 320, neither TextLoop nor GSAP downloaded on arrival. Both downloaded once when I
+				scrolled to the ribbon.</span
+			>
+		</article>
+		<article>
+			<b>Reduced motion</b
+			><span
+				>No GSAP, TextLoop or WebGL worker requests throughout scrolling and resizing. The static
+				ribbon remained.</span
+			>
+		</article>
+		<article>
+			<b>Missing observer</b
+			><span
+				>With both observer APIs removed before startup, the polyfill restored IntersectionObserver.
+				The ribbon stayed static. GSAP downloaded later as the gallery approached.</span
+			>
+		</article>
+		<p>
+			The normal runs requested the probe worker and skipped all three shader bundles. These tests
+			establish ribbon behavior and fallback loading. Hardware WebGL frame rates and GPU load remain
+			unmeasured.
+		</p>
+	</section>
+	<section>
+		<small>02 / TRY THE LOADING RULE</small>
+		<h2>Near means download. Visible means play.</h2>
+		<p>
+			In <code>motion.svelte.ts</code>, the first observer extends 300 px above and below the
+			viewport. Once triggered, it remembers the section. A second observer tracks actual
+			intersection. Playback also requires a visible tab and motion enabled.
+		</p>
+		<label for="gap">Distance from the bottom of the viewport to the ribbon’s top</label>
+		<input id="gap" type="range" min="-200" max="600" value="150" />
+		<output id="state" for="gap"></output>
+		<p>
+			This model shows a first approach from below with native observation and motion enabled.
+			Scrolling away later pauses playback while the downloaded module stays cached.
+		</p>
+		<script>
+			const gap = document.querySelector('#gap');
+			function show() {
+				const d = Number(gap.value);
+				document.querySelector('#state').value =
+					d +
+					' px → ' +
+					(d > 300 ? 'Wait' : d > 0 ? 'Load TextLoop and GSAP, keep paused' : 'Load and play');
+			}
+			gap.oninput = show;
+			show();
+		</script>
+		<h2>Who owns GSAP?</h2>
+		<p>
+			Hero imports TextLoop dynamically. TextLoop imports GSAP directly, so the two arrive together.
+			AccordionGallery separately requests GSAP within 160 px of its viewport boundary. The browser
+			shares the same module. Moving the import to the page could pull it in sooner.
+		</p>
+		<p>
+			TextLoop removes its ticker callback and kills its hover tweens. The gallery kills its own
+			timeline. Cleanup releases each feature’s work without interrupting the other one.
+		</p>
+	</section>
+	<section>
+		<small>03 / STARTUP</small>
+		<h2>Why capture browser support first?</h2>
+		<b>viewport.ts</b>
+		<pre>
+// Capture support before the router&#x27;s compatibility fallback is installed.
+export const nativeObserver = typeof IntersectionObserver === &#x27;function&#x27;;
+</pre>
+		<p>
+			<code>typeof</code> safely checks for a browser API even when the name is absent. The exported
+			boolean records the answer when this module first runs. It stays false if a compatibility
+			library adds the API later.
+		</p>
+		<b>hooks.client.ts</b>
+		<pre>
+import { nativeObserver } from &#x27;#lib/viewport.js&#x27;;
+
+// SvelteKit link preloading and Embla both construct observers during startup.
+export async function init() {
+	if (!nativeObserver) await import(&#x27;intersection-observer&#x27;);
+}
+</pre>
+		<p>
+			SvelteKit calls <code>init</code> in the browser before hydration, when JavaScript attaches
+			behavior to the existing HTML. If native support exists, the function finishes without
+			downloading anything extra.
+		</p>
+		<p>
+			Otherwise <code>!</code> makes the condition true. Dynamic <code>import()</code> downloads and
+			runs the polyfill. <code>await</code> gives it time to install the missing API before link
+			preloading and Embla need it. This adds startup time only on that path.
+		</p>
+		<p>
+			The original flag keeps optional section effects off on that path. The gallery checks the live
+			API separately, which explains the later GSAP request in the compatibility test.
+		</p>
+	</section>
+	<section>
+		<small>04 / WEBGL</small>
+		<h2>The worker runs a one-time test</h2>
+		<b>webgl.worker.ts</b>
+		<pre>
+// Creating even a throwaway WebGL context can block hydration for hundreds of ms.
+const gl = new OffscreenCanvas(1, 1).getContext(&#x27;webgl2&#x27;, { failIfMajorPerformanceCaveat: true });
+const info = gl?.getExtension(&#x27;WEBGL_debug_renderer_info&#x27;);
+const renderer = gl &amp;&amp; info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : &#x27;&#x27;;
+const hardware = !!gl &amp;&amp; !/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer);
+gl?.getExtension(&#x27;WEBGL_lose_context&#x27;)?.loseContext();
+postMessage(hardware);
+export {};
+</pre>
+		<p>
+			The worker creates a 1 × 1 canvas off the main thread and asks for WebGL 2. It rejects several
+			known software renderers, releases the test context when possible and sends a boolean back. A
+			missing renderer name can still pass if a context exists. This is a heuristic.
+		</p>
+		<p>
+			The caller shares one promise across LightStreaks, CrystalizedBall and Lightning. It
+			terminates the worker after a reply or error. Without Worker or OffscreenCanvas it tests a
+			regular canvas on the main thread. That fallback checks context creation only.
+		</p>
+		<details>
+			<summary>Read the caller in webgl.ts</summary>
+			<b>webgl.ts</b>
+			<pre>
+let supported: Promise&lt;boolean&gt; | undefined;
+
+function probe() {
+	if (typeof OffscreenCanvas === &#x27;undefined&#x27; || typeof Worker === &#x27;undefined&#x27;) {
+		const gl = document
+			.createElement(&#x27;canvas&#x27;)
+			.getContext(&#x27;webgl2&#x27;, { failIfMajorPerformanceCaveat: true });
+		gl?.getExtension(&#x27;WEBGL_lose_context&#x27;)?.loseContext();
+		return Promise.resolve(!!gl);
+	}
+	return new Promise&lt;boolean&gt;((resolve) =&gt; {
+		const worker = new Worker(new URL(&#x27;./webgl.worker.ts&#x27;, import.meta.url), { type: &#x27;module&#x27; });
+		function finish(result: boolean) {
+			worker.terminate();
+			resolve(result);
+		}
+		worker.onmessage = (event: MessageEvent&lt;boolean&gt;) =&gt; finish(event.data);
+		worker.onerror = () =&gt; finish(false);
+	}).catch(() =&gt; false);
+}
+
+// Share a single capability check across all three optional backgrounds.
+export function canAnimateWebGL() {
+	return (supported ??= probe());
+}
+</pre>
+		</details>
+		<aside>
+			The worker ends before the effects run. The components still schedule frames on the main
+			thread and submit WebGL commands to the graphics system.
+		</aside>
+	</section>
+	<section>
+		<small>05 / RENDERER</small>
+		<h2>One setup per frame</h2>
+		<p>
+			<code>renderer.svelte.ts</code> is a Svelte-aware TypeScript helper. It has no visual markup.
+			The shared queue spreads expensive setup calls across frames, giving static artwork a chance
+			to paint first.
+		</p>
+		<article>
+			<b>Before setup</b
+			><span
+				>The effect checks pause state, tab visibility and reduced motion. It schedules a callback
+				to join the queue. The next frame takes one job from the front.</span
+			>
+		</article>
+		<article>
+			<b>At setup</b
+			><span
+				>The job checks again. A successful setup can return a cleanup function. A thrown error
+				leaves the fallback in place. Initialization is already marked complete, so there is no
+				automatic retry for that mount.</span
+			>
+		</article>
+		<article>
+			<b>After setup</b
+			><span
+				>Each component runs its own clock. Effect cleanup cancels pending work. When the component
+				is destroyed, the helper calls the saved cleanup function.</span
+			>
+		</article>
+		<h2>Why the square root?</h2>
+		<p>
+			Scaling both dimensions by the same ratio multiplies the pixel count by that ratio squared.
+			The helper chooses the smallest of the requested ratio, 2 and the ratio that fits about
+			800,000 pixels per canvas.
+		</p>
+		<p>
+			At 1920 × 1080 with a requested ratio of 1, the result is about 0.62, or roughly 1193 × 671
+			drawing pixels. The displayed size stays unchanged. Additional bloom buffers and other
+			canvases still cost GPU resources.
+		</p>
+		<details>
+			<summary>Read renderer.svelte.ts</summary>
+			<b>renderer.svelte.ts</b>
+			<pre>
+import { onDestroy } from &#x27;svelte&#x27;;
+import { prefersReducedMotion } from &#x27;svelte/motion&#x27;;
+
+// Share only the startup queue. Each renderer owns its animation clock.
+const pending: (() =&gt; void)[] = [];
+let frame = 0;
+function next() {
+	frame = 0;
+	const job = pending.shift();
+	if (!job) return;
+	job();
+	if (pending.length) frame = requestAnimationFrame(next);
+}
+
+export function mountRenderer(paused: () =&gt; boolean, setup: () =&gt; void | (() =&gt; void)) {
+	let initialized = false;
+	let dispose: void | (() =&gt; void);
+	const blocked = () =&gt; paused() || document.hidden || prefersReducedMotion.current;
+	const initialize = () =&gt; {
+		if (blocked()) return;
+		initialized = true;
+		try {
+			dispose = setup();
+		} catch {
+			// Context creation can fail even after a successful capability probe.
+		}
+	};
+	$effect(() =&gt; {
+		if (initialized || blocked()) return;
+		// Allow the static artwork to paint before starting a renderer.
+		const paint = requestAnimationFrame(() =&gt; {
+			pending.push(initialize);
+			if (!frame) frame = requestAnimationFrame(next);
+		});
+		return () =&gt; {
+			cancelAnimationFrame(paint);
+			const index = pending.indexOf(initialize);
+			if (index !== -1) pending.splice(index, 1);
+			if (!pending.length) {
+				cancelAnimationFrame(frame);
+				frame = 0;
+			}
+		};
+	});
+	onDestroy(() =&gt; dispose?.());
+}
+
+export function backingRatio(width: number, height: number, dpr: number) {
+	return Math.min(dpr, 2, Math.sqrt(800_000 / Math.max(1, width * height)));
+}
+</pre>
+		</details>
+	</section>
+	<footer>
+		<p>
+			Next test on hardware with all three effects active. Record scrolling and interactions, then
+			compare the same sequence with effects disabled. Use main-thread stalls to evaluate a worker
+			and GPU pressure to evaluate fewer streaks or lower resolution.
+		</p>
+	</footer>
+</html>

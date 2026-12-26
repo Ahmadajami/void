@@ -46,8 +46,8 @@ importers:
         specifier: ^3.12.4
         version: 3.12.4
       '@lucide/svelte':
-        specifier: ^1.95.0
-        version: 1.95.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+        specifier: ^1.96.0
+        version: 1.96.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))
       '@sveltejs/adapter-vercel':
         specifier: ^7.0.5
         version: 7.0.5(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))
@@ -90,6 +90,9 @@ importers:
       eslint-plugin-svelte:
         specifier: ^3.24.1
         version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+      formsnap:
+        specifier: ^2.1.0
+        version: 2.1.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))(sveltekit-superforms@3.1.0(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(@types/json-schema@7.0.15)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3))
       globals:
         specifier: ^17.14.0
         version: 17.15.0
@@ -688,8 +691,8 @@ packages:
   '@lix-js/sdk@0.20.1':
     resolution: {integrity: sha512-oscOFP8Cr1My6Wh2KVYC9+aJ1mHs+d7vnD+7PPJaA4L+Y1FR37Sm99SrFGfvUizaj/XtRi2GlDF2IOFt9iXMNQ==}
 
-  '@lucide/svelte@1.95.0':
-    resolution: {integrity: sha512-vBgvozB9QaQUT/WPqj6p5A5DpJvALLXtgvHrTHo4GeotnpCIBwZNwAJw702m6Xj7CW7vAr8o9IFdS4o6crJknA==}
+  '@lucide/svelte@1.96.0':
+    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
     peerDependencies:
       svelte: ^5
 
@@ -1557,6 +1560,13 @@ packages:
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
+  formsnap@2.1.0:
+    resolution: {integrity: sha512-LamLmpnseA5p1bH4UIGqla0an65zaA0GpWYXTzD/VW49lDPdjfS9sLzULVKju+a88L8knbajcIS2VXwDMshxkQ==}
+    engines: {node: '>=18', pnpm: '>=8.7.0'}
+    peerDependencies:
+      svelte: ^5.0.0
+      sveltekit-superforms: ^2.19.0 || ^3.0.0
+
   framer-motion@14.1.0:
     resolution: {integrity: sha512-QsdZSdWoyQfUmgi+GZfow8Du5COG6VRYEo9FlgKUPgH87/Le/fYekHCAKwLdYKHdCZcZfWHg4iOxlD6RoqXciQ==}
     peerDependencies:
@@ -2142,6 +2152,12 @@ packages:
     engines: {node: '>=18', pnpm: '>=8.7.0'}
     peerDependencies:
       svelte: ^5.30.2
+
+  svelte-toolbelt@0.5.0:
+    resolution: {integrity: sha512-t3tenZcnfQoIeRuQf/jBU7bvTeT3TGkcEE+1EUr5orp0lR7NEpprflpuie3x9Dn0W9nOKqs3HwKGJeeN5Ok1sQ==}
+    engines: {node: '>=18', pnpm: '>=8.7.0'}
+    peerDependencies:
+      svelte: ^5.0.0-next.126
 
   svelte-toolbelt@0.7.1:
     resolution: {integrity: sha512-HcBOcR17Vx9bjaOceUvxkY3nGmbBmCBBbuWLLEWO6jtmWH8f/QoWmbyUfQZrpDINH39en1b8mptfPQT9VKQ1xQ==}
@@ -2809,7 +2825,7 @@ snapshots:
       binaryen: 130.0.0
       fflate: 0.8.4
 
-  '@lucide/svelte@1.95.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))':
+  '@lucide/svelte@1.96.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))':
     dependencies:
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
 
@@ -3620,6 +3636,12 @@ snapshots:
 
   flatted@3.6.1: {}
 
+  formsnap@2.1.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))(sveltekit-superforms@3.1.0(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(@types/json-schema@7.0.15)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)):
+    dependencies:
+      svelte: 5.61.1(@typescript-eslint/types@8.76.0)
+      svelte-toolbelt: 0.5.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+      sveltekit-superforms: 3.1.0(@sveltejs/kit@3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))(@types/json-schema@7.0.15)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)
+
   framer-motion@14.1.0:
     dependencies:
       motion-dom: 14.1.0
@@ -4116,6 +4138,12 @@ snapshots:
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
     transitivePeerDependencies:
       - '@sveltejs/kit'
+
+  svelte-toolbelt@0.5.0(svelte@5.61.1(@typescript-eslint/types@8.76.0)):
+    dependencies:
+      clsx: 2.1.1
+      style-to-object: 1.0.14
+      svelte: 5.61.1(@typescript-eslint/types@8.76.0)
 
   svelte-toolbelt@0.7.1(svelte@5.61.1(@typescript-eslint/types@8.76.0)):
     dependencies:

@@ -1,6 +1,6 @@
 # Void
 
-A bilingual SvelteKit 3 starter with TypeScript, Tailwind CSS 4, shadcn-svelte, Paraglide, light and dark themes, and prerendered Vercel output.
+A bilingual SvelteKit 3 starter with TypeScript, Tailwind CSS 4, shadcn-svelte, Paraglide, light and dark themes, and request-time SSR on Vercel.
 
 ## Run locally
 

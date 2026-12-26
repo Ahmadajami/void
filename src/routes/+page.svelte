@@ -10,6 +10,10 @@
 	import Menu from './_home/Menu.svelte';
 	import Visit from './_home/Visit.svelte';
 	import Footer from './_home/Footer.svelte';
+	import type { PageProps } from './$types';
+	let { data, form }: PageProps = $props();
+	let booking = $derived(form?.form ?? data.form);
+	let seat = $derived<string>(booking.data.seat);
 	const business = {
 		'@context': 'https://schema.org',
 		'@type': 'LocalBusiness',
@@ -37,7 +41,11 @@
 
 <Hero />
 <GamingSpaces />
-<Rooms />
+<Rooms
+	onChoose={(number: string) => {
+		seat = number;
+	}}
+/>
 <Menu />
-<Visit />
+<Visit bind:seat data={booking} />
 <Footer />

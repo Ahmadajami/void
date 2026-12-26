@@ -3,6 +3,7 @@
 	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ArrowDown } from '@lucide/svelte';
+	let { onChoose }: { onChoose: (number: string) => void } = $props();
 	type Photo = { src: string; alt: string };
 	const rooms: { number: string; intro: string; request: string; photos: Photo[] }[] = [
 		{ number: '01', intro: m.home_first(), request: m.home_request_one(), photos: [] },
@@ -30,9 +31,13 @@
 				<Button
 					variant="secondary"
 					href="#visit"
+					onclick={(event: MouseEvent) => {
+						if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+							onChoose(room.number);
+					}}
 					class="mt-4 h-auto min-h-12 w-fit max-w-full rounded-full px-5 text-center whitespace-normal"
 				>
-					{m.home_booking()}
+					{m.booking_room({ number: room.number })}
 					<ArrowDown size={18} aria-hidden="true" />
 				</Button>
 			</div>

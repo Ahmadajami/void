@@ -1,0 +1,36 @@
+---
+name: sveltekit-superforms
+trigger: glob
+globs:
+  - 'src/**/*.svelte'
+  - 'src/**/*.ts'
+  - 'src/**/*.js'
+description: Superforms, Zod 4 and shadcn-svelte fields for bilingual Void forms.
+---
+
+# Forms in Void
+
+Apply these rules when adding or editing forms. Follow the [component rules](components.md), [Svelte checks](svelte.md) and [SSR rules](prerendering.md).
+
+## Form ownership and validation
+
+- Give each form a dedicated component. Keep page-specific forms beside their route. Create one Superforms instance per form. Give simultaneous instances of the same schema distinct IDs. For dialogs, let the caller own the instance and pass it as a typed prop.
+- Define each schema once in `src/lib/schemas/*.schema.ts` and export its type. Use a schema factory for localized messages. Resolve Paraglide messages in the active locale and follow the [localization rules](localization.md).
+- Use `zod4Client(schema)` from `sveltekit-superforms/adapters` for client validation. Validate each step of multi-step forms before advancing. For server submissions, validate again with `superValidate` and `zod4(schema)` before using the data.
+- When initializing from page props, use `superForm(untrack(() => data.form), options)`. Type incoming data as `SuperValidated<Infer<S>>` and an existing instance as `SuperForm<Infer<S>>`. Account for `InferIn<S>` when input and output differ.
+- Choose explicit, type-safe initial values for unions, selections and repeated rows. Model empty inputs explicitly or use Superforms proxies. Avoid casts that disguise invalid defaults. Attach cross-field errors to the relevant controls.
+- Use the instance's `use:enhance` and submission stores. Handle results through `onUpdated` and `onError`. Avoid mirroring form state or triggering feedback with `$effect`. Clear stale success messages and drafts when input changes.
+
+## shadcn-svelte fields
+
+- Never edit installed shadcn components. Import `* as Field` from `#lib/components/ui/field/index.js`. Compose `Field.Group`, `Field.Field`, `Field.Label`, `Field.Description` and `Field.Error`. Use `Field.Set` and `Field.Legend` for related controls. Check installed exports before using examples that assume Formsnap or `ui/form`.
+- Give each focusable control a unique ID and matching label. Forward its name and applicable constraints. Connect help and errors with `aria-describedby`. Set `data-invalid` on the field and `aria-invalid` on the control. Render localized errors through `Field.Error` as children or map strings to `{ message }` objects. Follow the [accessibility rules](accessibility.md).
+- Bind inputs, textareas and native selects with `bind:value`. Bind boolean checkboxes with `bind:checked`. For custom selects, bind the value and name on the root, place the ID and ARIA attributes on the trigger, and show a translated label or placeholder. Keep non-submit buttons `type="button"`.
+- Keep reusable inputs independent of Superforms. Put shared field wrappers in `src/lib/components/app/` and type leaf paths with `FormPathLeaves<T>`. Use proxies for value conversion. Bind repeated controls through their array index, key rows by stable IDs and display both row and array errors.
+
+## Homepage booking
+
+- Render the form on the server and validate POST requests in the homepage action. Support native and enhanced submissions. Generate a draft only after validation succeeds. Keep room links and booking instructions usable before hydration. Never imply that preparing a draft sends or confirms a booking.
+- Preserve the selected VIP room. Require a positive whole player count for lounge seating and positive whole hours for fixed sessions. Ignore inactive fields. Check the start date and time together in `Asia/Damascus`.
+
+**Verify** valid and invalid submissions, keyboard focus, error announcements, English and Arabic layouts, and behavior before hydration. For booking, test room changes, open sessions and the Damascus date boundary. Run the checks in [AGENTS.md](../../AGENTS.md).

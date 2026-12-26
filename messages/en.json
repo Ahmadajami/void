@@ -89,5 +89,16 @@
 	"booking_length": "Duration in hours: {hours}",
 	"booking_message": "Hi VOID! Can I book the following? {seat} · {date} at {time} · {duration}. What’s the hourly rate?",
 	"booking_note": "Copy this draft into WhatsApp. Nothing has been sent.",
-	"menu_service": "For guests inside VOID"
+	"menu_service": "For guests inside VOID",
+	"booking_room": "Plan a visit to VIP Room {number}",
+	"booking_choose": "Choose a seating option.",
+	"booking_date_required": "Choose a date.",
+	"booking_time_required": "Choose a start time.",
+	"booking_player_count": "Enter a whole number of players, at least 1.",
+	"booking_hour_count": "Enter a whole number of hours, at least 1.",
+	"booking_future": "Choose a future date and time in Damascus.",
+	"booking_copy": "Copy message",
+	"booking_copied": "Message copied.",
+	"booking_failed": "Unable to prepare the message. Please try again.",
+	"booking_manual": "Select the message above and copy it manually."
 }

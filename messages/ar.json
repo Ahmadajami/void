@@ -89,5 +89,16 @@
 	"booking_length": "المدة بالساعات: {hours}",
 	"booking_message": "مرحبا VOID! فيني احجز هالقعدة؟ {seat} · يوم {date} الساعة {time} · {duration}. قديش سعر الساعة؟",
 	"booking_note": "انسخ هالرسالة عالواتساب. لسا ما انبعت شي.",
-	"menu_service": "لضيوف VOID جوّا الصالة"
+	"menu_service": "لضيوف VOID جوّا الصالة",
+	"booking_room": "جهّز حجز غرفة VIP {number}",
+	"booking_choose": "اختر مكان الجلوس.",
+	"booking_date_required": "اختر التاريخ.",
+	"booking_time_required": "اختر وقت البدء.",
+	"booking_player_count": "أدخل عدد اللاعبين كعدد صحيح لا يقل عن 1.",
+	"booking_hour_count": "أدخل عدد الساعات كعدد صحيح لا يقل عن 1.",
+	"booking_future": "اختار موعد جاي بتوقيت دمشق.",
+	"booking_copy": "انسخ الرسالة",
+	"booking_copied": "اننسخت الرسالة.",
+	"booking_failed": "تعذّر تجهيز الرسالة. حاول مرة أخرى.",
+	"booking_manual": "حدّد الرسالة اللي فوق وانسخها يدويّاً."
 }

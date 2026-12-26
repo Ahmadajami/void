@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { onMount, untrack } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { slide } from 'svelte/transition';
 	import { superForm, type Infer, type InferIn, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { bookingSchema, type BookingSchema } from '#lib/schemas/booking.schema.js';
@@ -49,6 +52,7 @@
 			});
 		}
 	});
+	const sideBySide = new MediaQuery('(min-width: 40rem)');
 	let showPlayers = $derived(!ready || $formData.seat === 'lounge');
 	async function copyDraft() {
 		const current = $message;
@@ -71,43 +75,53 @@
 	oninput={clearDraft}
 >
 	<Field.Group class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-		<Form.Field
-			{form}
-			name="seat"
-			data-invalid={!!$errors.seat?.length || undefined}
-			class={{ 'col-span-full': !showPlayers }}
-		>
-			<Form.Control id="seat">
-				{#snippet children({ props })}
-					<Form.Label>{m.booking_seat()}</Form.Label>
-					<NativeSelect.Root
-						{...props}
-						class="w-full [&_select]:h-11 rtl:[&_select]:pr-2.5 rtl:[&_select]:pl-8 rtl:[&_svg]:right-auto rtl:[&_svg]:left-2.5"
-						onchange={(event: Event) => {
-							if (event.currentTarget instanceof HTMLSelectElement)
-								seat = event.currentTarget.value;
-						}}
-						bind:value={$formData.seat}
-					>
-						<NativeSelect.Option value="lounge">{m.space_lounge()}</NativeSelect.Option>
-						{#each ['01', '02'] as number (number)}
-							<NativeSelect.Option value={number}>
-								{m.home_room({ number })}
-							</NativeSelect.Option>
-						{/each}
-					</NativeSelect.Root>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
-		{#if showPlayers}
-			<BookingInput
+		<div class="col-span-full flex flex-col sm:flex-row">
+			<Form.Field
 				{form}
-				field="players"
-				label={m.booking_players()}
-				required={$formData.seat === 'lounge'}
-			/>
-		{/if}
+				name="seat"
+				data-invalid={!!$errors.seat?.length || undefined}
+				class="min-w-0 sm:flex-1"
+			>
+				<Form.Control id="seat">
+					{#snippet children({ props })}
+						<Form.Label>{m.booking_seat()}</Form.Label>
+						<NativeSelect.Root
+							{...props}
+							class="w-full [&_select]:h-11 rtl:[&_select]:pr-2.5 rtl:[&_select]:pl-8 rtl:[&_svg]:right-auto rtl:[&_svg]:left-2.5"
+							onchange={(event: Event) => {
+								if (event.currentTarget instanceof HTMLSelectElement)
+									seat = event.currentTarget.value;
+							}}
+							bind:value={$formData.seat}
+						>
+							<NativeSelect.Option value="lounge">{m.space_lounge()}</NativeSelect.Option>
+							{#each ['01', '02'] as number (number)}
+								<NativeSelect.Option value={number}>
+									{m.home_room({ number })}
+								</NativeSelect.Option>
+							{/each}
+						</NativeSelect.Root>
+					{/snippet}
+				</Form.Control>
+				<Form.FieldErrors />
+			</Form.Field>
+			{#if showPlayers}
+				<div
+					class="mt-5 min-w-0 sm:ms-5 sm:mt-0 sm:w-[calc(50%-0.625rem)] sm:shrink-0"
+					transition:slide={{
+						axis: sideBySide.current ? 'x' : 'y',
+						duration: prefersReducedMotion.current ? 0 : 220
+					}}
+				>
+					<BookingInput
+						{form}
+						field="players"
+						label={m.booking_players()}
+						required={$formData.seat === 'lounge'}
+					/>
+				</div>
+			{/if}
+		</div>
 		<BookingInput {form} field="date" label={m.booking_date()} />
 		<BookingInput {form} field="time" label={m.booking_time()} />
 		<Form.Field {form} name="open" class="self-end">

@@ -29,6 +29,7 @@
 	"home_example": "Sample WhatsApp request",
 	"home_request_one": "Hi VOID! Is VIP Room 01 free this Thursday from 6 to 8 pm? What would the two hours cost?",
 	"home_request_two": "Hi VOID! Can we book VIP Room 02 for an open session on Friday at 7 pm? What’s the hourly rate?",
+	"home_room_art": "VIP {number} illustration",
 	"home_art": "Room poster",
 	"home_room_gallery": "Gallery for VIP Room {number}",
 	"home_booking": "How to reserve",

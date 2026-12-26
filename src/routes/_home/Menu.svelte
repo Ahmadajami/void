@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import Coffee from '@lucide/svelte/icons/coffee';
@@ -41,12 +42,13 @@
 					</div>
 				</div>
 			{/each}
-			<a
+			<Button
+				variant="secondary"
 				href="#visit"
-				class="w-fit py-3 font-semibold text-primary-text underline underline-offset-4"
+				class="h-auto min-h-12 w-fit max-w-full rounded-full px-5 text-center whitespace-normal"
 			>
 				{m.menu_service()} · {m.home_visit()}
-			</a>
+			</Button>
 		</div>
 	</div>
 </section>

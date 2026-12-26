@@ -115,7 +115,12 @@
 								required={!openTime}
 							/>
 						</Field.Field>
-						<Button type="submit" size="lg" class="col-span-full h-auto min-h-12 whitespace-normal">
+						<Button
+							variant="secondary"
+							type="submit"
+							size="lg"
+							class="col-span-full h-auto min-h-12 whitespace-normal"
+						>
 							{m.booking_build()}
 						</Button>
 						<div class="col-span-full empty:hidden" role="status">

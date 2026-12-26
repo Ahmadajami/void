@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ArrowDown } from '@lucide/svelte';
@@ -8,7 +9,7 @@
 		{ number: '02', intro: m.home_second(), request: m.home_request_two(), photos: [] }
 	];
 	const frame =
-		'relative grid min-h-[clamp(16rem,26vw,30rem)] min-w-0 shrink-0 basis-full snap-start scroll-mt-24 content-center bg-secondary text-secondary-foreground';
+		'relative grid min-h-[clamp(16rem,26vw,30rem)] min-w-0 shrink-0 basis-full snap-start scroll-mt-24 content-center bg-accent text-accent-foreground';
 </script>
 
 <section class={[section, 'pt-0!']} aria-labelledby="vip-heading">
@@ -26,13 +27,14 @@
 			<div class={{ 'min-[761px]:order-last': index % 2 === 1 }}>
 				<h3 class={subtitle}>{m.home_room({ number: room.number })}</h3>
 				<p class={description}>{room.intro}</p>
-				<a
-					class="inline-flex items-center gap-2 py-4 font-semibold text-primary-text hover:underline"
+				<Button
+					variant="secondary"
 					href="#visit"
+					class="mt-4 h-auto min-h-12 w-fit max-w-full rounded-full px-5 text-center whitespace-normal"
 				>
 					{m.home_booking()}
 					<ArrowDown size={18} aria-hidden="true" />
-				</a>
+				</Button>
 			</div>
 			<div class="min-w-0">
 				<div

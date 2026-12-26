@@ -159,6 +159,7 @@
 		</div>
 		{#if ready}
 			<Button
+				variant="secondary"
 				class="min-h-12 rounded-full px-5"
 				onclick={() => preview.showModal()}
 				aria-haspopup="dialog"

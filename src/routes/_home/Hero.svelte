@@ -138,8 +138,9 @@
 			class="actions motion-safe:animate-in motion-safe:animation-duration-500 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
 		>
 			<Button
+				variant="secondary"
 				href="#menu"
-				class="h-14 gap-3 rounded-full bg-primary px-7 text-base font-bold text-primary-foreground hover:bg-primary-hover"
+				class="h-14 gap-3 rounded-full px-7 text-base font-bold"
 			>
 				<Utensils aria-hidden="true" />{m.home_button()}
 			</Button>

@@ -79,7 +79,12 @@
 							</li>
 						{/each}
 					</ul>
-					<Button class="mt-4 h-11 w-full" href="#visit" onclick={() => (open = false)}>
+					<Button
+						variant="secondary"
+						class="mt-4 h-11 w-full"
+						href="#visit"
+						onclick={() => (open = false)}
+					>
 						{m.home_visit()}
 					</Button>
 				</nav>

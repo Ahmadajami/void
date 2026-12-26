@@ -35,11 +35,7 @@
 		</ul>
 		<div class="flex items-center gap-1 sm:gap-4">
 			<SiteControls />
-			<Button
-				variant="outline"
-				class="hidden h-11 rounded-full border-primary px-5 text-primary-text hover:bg-accent hover:text-accent-foreground sm:flex"
-				href="#visit"
-			>
+			<Button variant="secondary" class="hidden h-11 rounded-full px-5 sm:flex" href="#visit">
 				{m.home_visit()}<ArrowUpRight aria-hidden="true" class="rtl:-scale-x-100" />
 			</Button>
 			<MobileNav />

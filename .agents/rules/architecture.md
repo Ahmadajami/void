@@ -24,13 +24,13 @@ Choose the narrowest scope for a [load function](https://svelte.dev/docs/kit/loa
 | Page   | `+page.ts` · `PageLoad`     | `+page.server.ts` · `PageServerLoad`     |
 | Layout | `+layout.ts` · `LayoutLoad` | `+layout.server.ts` · `LayoutServerLoad` |
 
-For every page and layout `load`, both universal and server-only, use the matching type above on `export const load`. Always use an `async` arrow function with a block body, even when there is no `await`. Assign returned data to named local `const` variables and use an explicit `return` with object shorthand. Avoid implicit object returns such as `() => ({ ... })`.
+For every page and layout `load`, both universal and server-only, use the matching type above on `export const load`. Use an arrow function with a block body. Add `async` only when the load itself uses `await`. Assign returned data to named local `const` variables and use an explicit `return` with object shorthand. Avoid implicit object returns such as `() => ({ ... })`.
 
 ```ts
 import { m } from '#lib/paraglide/messages.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = () => {
 	const categories = [
 		{ id: 'coffee', name: m.home_coffee(), description: m.home_mix() },
 		{ id: 'snacks', name: m.home_snacks(), description: m.home_order() },

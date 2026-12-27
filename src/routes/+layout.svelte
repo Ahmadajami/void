@@ -5,7 +5,6 @@
 	import { localizedPath, siteName, themeColor } from '#lib/site.js';
 	import type { LayoutProps } from './$types';
 	import { ModeWatcher } from 'mode-watcher';
-	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import './layout.css';
 
 	let { children }: LayoutProps = $props();
@@ -23,7 +22,6 @@
 </svelte:head>
 
 <ModeWatcher synchronousModeChanges />
-<Toaster />
 <a
 	href="#main"
 	class="sr-only focus:not-sr-only focus:absolute focus:inset-s-4 focus:top-4 focus:z-60 focus:rounded-md focus:bg-primary focus:p-3 focus:text-primary-foreground"

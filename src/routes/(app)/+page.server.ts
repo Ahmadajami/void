@@ -1,11 +1,10 @@
-import { fail } from '@sveltejs/kit';
-import { message, superValidate } from 'sveltekit-superforms';
+import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { m } from '#lib/paraglide/messages.js';
 import { bookingSchema } from '#lib/schemas/booking.schema.js';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-export const load = async () => {
+export const load: PageServerLoad = async () => {
 	const form = await superValidate(
 		{ seat: 'lounge', players: 2, hours: 1 },
 		zod4(bookingSchema()),

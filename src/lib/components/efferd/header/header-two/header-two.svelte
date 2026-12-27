@@ -32,9 +32,14 @@
 			<Signature />
 		</a>
 		<ul class="hidden items-center gap-1 lg:flex">
-			{#each navLinks() as { label, href } (href)}
+			{#each navLinks() as { label, href, current } (href)}
 				<li>
-					<Button variant="ghost" {href} class="h-11 text-[0.93rem] text-muted-foreground">
+					<Button
+						variant="ghost"
+						{href}
+						aria-current={current ? 'page' : undefined}
+						class="h-11 text-[0.93rem] text-muted-foreground"
+					>
 						{label()}
 					</Button>
 				</li>

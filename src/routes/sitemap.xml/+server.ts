@@ -4,8 +4,6 @@ import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { absoluteUrl, origin } from '#lib/site.js';
 import type { RequestHandler } from './$types';
 
-export const prerender = true;
-
 function entriesFor(path: string) {
 	const versions = locales.map((locale) => ({
 		locale,

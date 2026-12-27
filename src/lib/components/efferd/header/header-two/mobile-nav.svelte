@@ -22,7 +22,14 @@
 			<ul class="absolute inset-x-0 top-full grid border-b bg-background p-4 text-foreground">
 				{#each navLinks() as link (link.href)}
 					<li>
-						<Button variant="ghost" class="h-11 w-full" href={link.href}>{link.label()}</Button>
+						<Button
+							variant="ghost"
+							class="h-11 w-full"
+							href={link.href}
+							aria-current={link.current ? 'page' : undefined}
+						>
+							{link.label()}
+						</Button>
 					</li>
 				{/each}
 			</ul>
@@ -72,6 +79,7 @@
 									class="min-h-11 justify-start"
 									variant="ghost"
 									href={link.href}
+									aria-current={link.current ? 'page' : undefined}
 									onclick={() => (open = false)}
 								>
 									{link.label()}

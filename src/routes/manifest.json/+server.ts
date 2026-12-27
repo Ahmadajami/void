@@ -3,8 +3,6 @@ import { getLocale, getTextDirection } from '#lib/paraglide/runtime.js';
 import { localizedPath, siteName, themeColor } from '#lib/site.js';
 import type { RequestHandler } from './$types';
 
-export const prerender = true;
-
 export const GET: RequestHandler = () => {
 	const locale = getLocale();
 	const icons = [192, 512].flatMap((size) =>

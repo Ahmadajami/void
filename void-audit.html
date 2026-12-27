@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>VOID · Audit results</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: 0;
+			background: #f6f5ef;
+			color: #242320;
+			font:
+				16px/1.55 system-ui,
+				sans-serif;
+		}
+		main {
+			max-width: 1030px;
+			margin: auto;
+			padding: 30px 5% 65px;
+		}
+		header,
+		nav,
+		summary,
+		footer {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex-wrap: wrap;
+		}
+		header,
+		footer {
+			justify-content: space-between;
+		}
+		header {
+			padding-bottom: 18px;
+			border-bottom: 2px solid;
+		}
+		strong.logo {
+			font: bold 25px system-ui;
+			letter-spacing: -1.6px;
+		}
+		code,
+		small,
+		b.tag,
+		footer {
+			font: 14px/1.5 monospace;
+			overflow-wrap: anywhere;
+		}
+		small {
+			color: #575449;
+		}
+		h1 {
+			font-size: clamp(38px, 6vw, 69px);
+			letter-spacing: -0.065em;
+			line-height: 1.05;
+			margin: 42px 0 18px;
+		}
+		h2 {
+			margin: 38px 0 14px;
+			letter-spacing: -0.04em;
+			font-size: 26px;
+		}
+		p {
+			margin: 8px 0 16px;
+			max-width: 74ch;
+		}
+		aside {
+			border-left: 5px solid #b08aff;
+			padding: 20px 24px;
+			background: #262238;
+			color: white;
+			border-radius: 0 12px 12px 0;
+			margin: 26px 0;
+		}
+		aside p {
+			margin: 5px 0;
+			color: #ede8ff;
+		}
+		nav a,
+		button {
+			font: inherit;
+			color: inherit;
+			text-underline-offset: 4px;
+		}
+		nav {
+			gap: 18px;
+			font-size: 14px;
+		}
+		button {
+			border: 1px solid #777366;
+			padding: 6px 13px;
+			background: none;
+			border-radius: 20px;
+			cursor: pointer;
+		}
+		button:hover {
+			background: #e7defb;
+		}
+		details {
+			background: white;
+			border: 1px solid #dbd8ce;
+			border-radius: 12px;
+			margin: 9px 0;
+			overflow-wrap: anywhere;
+		}
+		summary {
+			padding: 17px;
+			cursor: pointer;
+			font-weight: 650;
+			list-style: none;
+			flex-wrap: nowrap;
+		}
+		summary::-webkit-details-marker {
+			display: none;
+		}
+		summary:after {
+			content: '+';
+			margin-left: auto;
+			font-size: 21px;
+		}
+		details[open] summary:after {
+			content: '−';
+		}
+		details[open] summary {
+			border-bottom: 1px solid #eee;
+		}
+		details div {
+			padding: 8px 20px 16px;
+		}
+		b.tag {
+			color: #6038aa;
+			font-weight: bold;
+		}
+		details small {
+			display: block;
+		}
+		li {
+			margin: 10px 0;
+		}
+		ul,
+		ol {
+			padding-left: 22px;
+		}
+		section {
+			scroll-margin: 20px;
+		}
+		footer {
+			border-top: 1px solid #ccc;
+			margin-top: 34px;
+			padding-top: 16px;
+		}
+		.pass {
+			color: #11674b;
+		}
+		a:focus-visible,
+		summary:focus-visible,
+		button:focus-visible {
+			outline: 3px solid #7953bb;
+		}
+		@media print {
+			nav,
+			button {
+				display: none;
+			}
+			details {
+				break-inside: avoid;
+			}
+			aside,
+			aside p {
+				color: black;
+				background: white;
+			}
+			main {
+				padding: 0;
+			}
+		}
+	</style>
+	<main>
+		<header>
+			<strong class="logo">VOID</strong><small>CODE AUDIT / 79b7757</small
+			><button hidden id="print">Print / Save PDF</button>
+		</header>
+		<h1>Audit fixes ready for review</h1>
+		<p>
+			All six findings from checkpoint 81cbf0a were addressed in commit 79b7757. The original
+			evidence is preserved below.
+		</p>
+		<aside>
+			<strong>Both languages passed the local regression tests.</strong>
+			<p>
+				Both loaders are typed. Only the homepage awaits data and uses <code>async</code>.
+				Navigation identifies the current page, booking uses Formsnap with Superforms, and crawler
+				and manifest responses now run per request.
+			</p>
+			<p>
+				The global toaster was removed. Cold menu JavaScript transfer at 375px went from 151,383 to
+				142,206 bytes across the full change set. Both runs made 23 script requests.
+			</p>
+			<p>
+				Production URLs still need a deployed origin. Repository formatting still flags 90 existing
+				files. Changed files passed focused checks.
+			</p>
+		</aside>
+		<nav>
+			<a href="#review">6 findings</a><a href="#pending">Regression tests</a
+			><a href="#verified">Verified results</a><button hidden id="toggle">Expand all</button>
+		</nav>
+		<section id="booking">
+			<h2>Review the booking action</h2>
+			<p>
+				In <code>src/routes/(app)/+page.server.ts</code>, the action now imports
+				<code>fail</code> from <code>sveltekit-superforms</code>. It returns
+				<code>fail(400, { form })</code> when schema validation fails. The booking flow has no
+				additional server-side field checks, so it does not need <code>setError</code>.
+			</p>
+			<p>
+				To check the change, select lounge seating, enter a future date and time, and submit with
+				zero players. Confirm that the localized error appears. Change the count to two and submit
+				again. A draft should appear without sending a message.
+			</p>
+			<p>
+				The updated rule in <code>.agents/rules/superforms.md</code> covers additional field checks
+				with <code>setError</code> and enhanced submission errors with <code>onError</code>.
+			</p>
+		</section>
+		<section id="review">
+			<h2>Original findings at 81cbf0a</h2>
+			<p>Open each finding for the evidence, recommended action and how to verify it.</p>
+			<details open>
+				<summary><b class="tag">01</b> Make the load convention pass lint</summary>
+				<div>
+					<p>
+						<strong>Evidence.</strong> The menu already uses <code>PageServerLoad</code>, a local
+						<code>categories</code> variable and an explicit return. Testing the requested async
+						version through ESLint produced <code>@typescript-eslint/require-await</code> at line 4.
+					</p>
+					<p>
+						<strong>Resolved.</strong> The menu returns local data synchronously. The homepage
+						awaits <code>superValidate</code>. Both follow the updated rule without lint exceptions.
+					</p>
+					<small
+						>src/routes/(app)/menu/+page.server.ts · 4<br />.agents/rules/architecture.md</small
+					>
+				</div>
+			</details>
+			<details>
+				<summary><b class="tag">02</b> Type the homepage load consistently</summary>
+				<div>
+					<p>
+						The homepage imports only <code>Actions</code>. Its load works, but the explicit
+						generated type required by the project is missing.
+					</p>
+					<p>
+						Import <code>PageServerLoad</code> from <code>./$types</code> and use
+						<code>export const load: PageServerLoad = async () =&gt; { … }</code>. Run
+						<code>pnpm check</code> and verify that failed submissions retain the entered values and
+						errors after the load reruns.
+					</p>
+					<small
+						>src/routes/(app)/+page.server.ts · 6–8<br />.agents/rules/imports.md ·
+						architecture.md</small
+					>
+				</div>
+			</details>
+			<details>
+				<summary><b class="tag">03</b> Identify the current page in navigation</summary>
+				<div>
+					<p>
+						Neither menu URL exposed a current link in the header. Screen reader users lose a cue
+						about where they are.
+					</p>
+					<p>
+						Apply <code>aria-current="page"</code> to the active menu link in the desktop header and
+						both mobile variants. Check that the visible navigation identifies the menu in both
+						locales and clears the state on returning home.
+					</p>
+					<small
+						>src/lib/components/efferd/header/header-two/<br />header-two.svelte · 37 &nbsp;
+						mobile-nav.svelte · 25, 74<br />.agents/rules/accessibility.md</small
+					>
+				</div>
+			</details>
+			<details>
+				<summary><b class="tag">04</b> Align crawler and manifest responses with SSR rules</summary>
+				<div>
+					<p>
+						Robots, the sitemap and the manifest opt into prerendering. The repository requires
+						request-time responses. Preview served the sitemap as <code>text/xml</code> while its
+						handler declares <code>application/xml</code>. Both are XML media types.
+					</p>
+					<p>
+						Remove the prerender overrides to follow the current rules. Rebuild and verify status,
+						content type, localized URLs, alternate links and exclusion of the admin placeholder.
+					</p>
+					<small
+						>src/routes/ · robots.txt/+server.ts:5 · sitemap.xml/+server.ts:7 ·
+						manifest.json/+server.ts:6<br />.agents/rules/seo.md · prerendering.md</small
+					>
+				</div>
+			</details>
+			<details>
+				<summary><b class="tag">05</b> Clarify how booking fields should be built</summary>
+				<div>
+					<p>
+						The original rule conflicted with the existing Formsnap wrappers. The schema typing
+						already fits the localized factory. It uses
+						<code>ReturnType&lt;typeof bookingSchema&gt;</code> and <code>InferIn</code> for coerced
+						inputs.
+					</p>
+					<p>
+						The updated rule keeps shadcn Form wrappers for labels, controls and validation errors.
+						Field primitives can still handle layout.
+					</p>
+					<small
+						>src/routes/(app)/_home/ · BookingForm.svelte:10 · BookingInput.svelte:10<br />.agents/rules/superforms.md
+						· components.md</small
+					>
+				</div>
+			</details>
+			<details>
+				<summary><b class="tag">06</b> Check the cost of loading Sonner globally</summary>
+				<div>
+					<p>
+						The root layout mounts a toaster on public and admin pages. No application code calling
+						it was found. The performance impact has not been measured.
+					</p>
+					<p>
+						Compare cold mobile requests and JavaScript transfer size with and without the root
+						mount. Defer loading until a feature needs notifications if there is no consumer.
+					</p>
+					<small>src/routes/+layout.svelte · 8, 26<br />.agents/rules/performance.md</small>
+				</div>
+			</details>
+		</section>
+		<section id="pending">
+			<h2>Regression checks</h2>
+			<p>
+				The first three checks passed in English and Arabic. Without JavaScript, the player count
+				error is visible but lacks an aria-describedby link. The last check requires the live site.
+			</p>
+			<ol>
+				<li>
+					<strong>Damascus midnight.</strong> Control the clock on both server and browser. At
+					23:59, confirm that tomorrow at 00:00 is valid. Advance one minute and confirm that the
+					same booking is rejected.
+				</li>
+				<li>
+					<strong>Invalid enhanced booking.</strong> With JavaScript enabled, create a valid draft,
+					then change to an invalid player count. Confirm that the draft disappears, the error is
+					associated with the field and other inputs survive correction.
+				</li>
+				<li>
+					<strong>Keyboard-only mobile navigation.</strong> Open the menu with Enter or Space. Tab
+					and Shift+Tab through the links. Close with Escape and verify that focus returns to the
+					trigger. Check the language switcher too.
+				</li>
+				<li>
+					<strong>Production URLs.</strong> Use the deployed public origin to compare canonical
+					links, language alternates, robots and sitemap entries. Check that no localhost URLs
+					appear and admin stays excluded. Local preview used a fallback origin.
+				</li>
+			</ol>
+		</section>
+		<section id="verified">
+			<h2>What the checkpoint passed</h2>
+			<ul>
+				<li>
+					<strong class="pass">Load scope.</strong> Both loads are page-specific. No universal or
+					layout loaders were found. Neither load writes data or returns private fields in the
+					reviewed code.
+				</li>
+				<li>
+					<strong class="pass">Rendering.</strong> Home, menu and admin returned HTTP 200 in both
+					languages. Chromium showed one main landmark, correct text direction and no horizontal
+					body overflow at 320px without JavaScript and 1280px with JavaScript.
+				</li>
+				<li>
+					<strong class="pass">Navigation.</strong> All three category links matched menu sections.
+					Hydrated coffee navigation and Back worked. Switching languages preserved the menu route.
+					Only the hydrated switch retained <code>#coffee</code>.
+				</li>
+				<li>
+					<strong class="pass">Booking.</strong> Both locales initialized lounge seating, two
+					players and one hour. Native and enhanced VIP submissions produced localized drafts.
+					Direct POSTs rejected malformed counts and past dates and accepted future open sessions.
+				</li>
+				<li>
+					<strong class="pass">Build.</strong> Type checks, production build and focused ESLint
+					passed on the committed code.
+				</li>
+			</ul>
+			<p>
+				<strong>Repository lint remains open.</strong> Prettier flagged 90 files. Only two were part
+				of this commit, both installed Sonner files. The project forbids editing installed
+				primitives. Review formatting policy separately.
+			</p>
+		</section>
+		<footer>
+			<span>VOID / Local audit snapshot</span><span>Source · LOAD_AUDIT_PLAN.md</span>
+		</footer>
+	</main>
+	<script>
+		const items = [...document.querySelectorAll('details')],
+			toggle = document.querySelector('#toggle'),
+			printButton = document.querySelector('#print');
+		toggle.hidden = printButton.hidden = false;
+		const sync = () =>
+			(toggle.textContent = items.every((i) => i.open) ? 'Collapse all' : 'Expand all');
+		items.forEach((i) => i.addEventListener('toggle', sync));
+		toggle.onclick = () => {
+			const open = items.some((i) => !i.open);
+			items.forEach((i) => (i.open = open));
+		};
+		let saved;
+		window.onbeforeprint = () => {
+			saved = items.map((i) => i.open);
+			items.forEach((i) => (i.open = true));
+		};
+		window.onafterprint = () => items.forEach((i, n) => (i.open = saved[n]));
+		printButton.onclick = () => window.print();
+	</script>
+</html>

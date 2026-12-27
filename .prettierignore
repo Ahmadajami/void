@@ -15,3 +15,6 @@ project.translations.lock.json
 
 # Preserve the exact Svelte Bits registry source.
 src/lib/components/svelte-bits/CrystalizedBall.svelte
+
+# Drizzle Kit owns the migration snapshots.
+/drizzle/**/snapshot.json

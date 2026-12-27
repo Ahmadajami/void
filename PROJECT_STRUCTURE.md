@@ -2,6 +2,8 @@
 
 Read [AGENTS.md](AGENTS.md) before editing.
 
+- The [server-only Drizzle client](src/lib/server/db/index.ts) uses a PostgreSQL pool with [private runtime settings](src/env.ts). [Drizzle Kit](drizzle.config.ts) reads the [schema](src/lib/server/db/schema/index.ts) and uses a direct connection for migrations.
+- The [access tables](src/lib/server/db/schema/auth.ts) and [relations](src/lib/server/db/schema/relations.ts) cover accounts, operators, grants, sessions and audit entries. Commit generated [migrations](drizzle/) with schema changes.
 - [Vite](vite.config.ts) configures SvelteKit, enhanced images, Tailwind, Paraglide and the Vercel adapter. [Root options](src/routes/+layout.ts) use request-time SSR without trailing slashes.
 - [Rerouting](src/hooks.ts) and [server middleware](src/hooks.server.ts) map English and Arabic URLs to the same routes and fill the language and direction in [app.html](src/app.html).
 - [Root layout](src/routes/+layout.svelte) owns ModeWatcher, global CSS, icons and the skip link. The [public layout](<src/routes/(app)/+layout.svelte>) owns smooth scrolling, Home ↔ menu view transitions on the main landmark and [header](src/lib/components/efferd/header/header-two/header-two.svelte). Header Two server-renders the [Signature wordmark](src/lib/components/spell/signature/signature.svelte) from precomputed Lastoria outlines (the [source font](static/LastoriaBoldRegular.otf) is available separately) and combines [site controls](src/lib/components/app/SiteControls.svelte) with [shared navigation links](src/lib/components/efferd/header/header-two/nav-links.ts) and a mobile sheet.

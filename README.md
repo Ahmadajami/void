@@ -13,6 +13,12 @@ corepack pnpm dev
 
 Visit `/` for English or `/ar` for Arabic. Start with the [homepage](<src/routes/(app)/+page.svelte>) and the [project map](PROJECT_STRUCTURE.md).
 
+## PostgreSQL
+
+Copy [.env.example](.env.example) to `.env` for local development. The current public pages work without a database. Set `DATABASE_URL` to a direct PostgreSQL URL and optionally set `DATABASE_URL_POOLED` for application traffic. If Neon supplies a pooled `DATABASE_URL`, set `DATABASE_URL_UNPOOLED` to its direct URL for Drizzle Kit. Each Node instance defaults to three connections. Use separate preview credentials and synthetic data.
+
+Export tables from the [schema](src/lib/server/db/schema/index.ts). Run `pnpm db:generate`, review the SQL in `drizzle/` and run `pnpm db:check`. Apply reviewed migrations explicitly with `pnpm db:migrate`. Use `pnpm db:studio` to inspect a development database.
+
 ## Customize or reuse
 
 1. When starting a separate project, unpack a fresh copy in an empty directory, run `git init -b main` and change the package name in [package.json](package.json).

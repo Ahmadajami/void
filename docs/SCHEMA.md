@@ -24,6 +24,8 @@ Publish a complete price book atomically. Keep fixed SYP entries unchanged. Stor
 
 ## People and access
 
+The [initial migration](../drizzle/20261227154132_operator_access/migration.sql) implements accounts, operators, grants, sessions and audit entries. Operators default to Staff with no grants. A composite foreign key restricts operator profiles to operator accounts. The application must enforce Owner-only grant changes and check current permissions on each protected operation.
+
 | Table             | Main fields and constraints                                                                                                      |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | accounts          | unique login, password_hash, kind (member or operator), active, created_at                                                       |

@@ -3,7 +3,7 @@
 	"nav_main": "Main navigation",
 	"nav_open": "Open navigation",
 	"nav_close": "Close navigation",
-	"nav_description": "Choose a section of the homepage.",
+	"nav_description": "Choose a page or section.",
 	"nav_change_language": "Change language",
 	"nav_toggle_theme": "Dark mode",
 	"nav_language_name": "English",
@@ -101,5 +101,9 @@
 	"booking_copy": "Copy message",
 	"booking_copied": "Message copied.",
 	"booking_failed": "Unable to prepare the message. Please try again.",
-	"booking_manual": "Select the message above and copy it manually."
+	"booking_manual": "Select the message above and copy it manually.",
+	"menu_explore": "Explore the menu",
+	"menu_description": "Explore coffee, cold drinks, snacks and shisha at VOID in Damascus.",
+	"admin_title": "Administration",
+	"admin_unavailable": "Administrative tools are currently unavailable."
 }

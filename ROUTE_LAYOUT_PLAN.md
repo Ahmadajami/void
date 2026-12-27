@@ -1,19 +1,8 @@
 # Void layout and routing plan
 
-Split the public site, signed-in user area and admin console into sibling SvelteKit route groups following the new-abq pattern. Keep the current homepage and booking flow working throughout. Ship the public layout extraction independently of authentication.
+The public homepage at `/` and `/ar` inherits the root and the public layout. The `(app)` group adds no URL segment.
 
-## Proposed routes
-
-| Group   | English | Arabic    | Access                                             |
-| ------- | ------- | --------- | -------------------------------------------------- |
-| (app)   | /       | /ar       | Public                                             |
-| (auth)  | /login  | /ar/login | Public sign-in                                     |
-| (user)  | /user   | /ar/user  | Any signed-in account, viewing its own information |
-| (admin) | /admin  | /ar/admin | Admin permission required                          |
-
-The user area is assumed to be a private account area. The URL names and admin access to their own account are proposed defaults. The first release needs only an account overview and an admin landing page. Booking history requires a separate data design because the current form prepares a WhatsApp draft.
-
-## Target structure
+## Route structure
 
 ```text
 src/routes/
@@ -24,52 +13,48 @@ src/routes/
 │   ├── +layout.svelte
 │   ├── +page.svelte
 │   ├── +page.server.ts
-│   └── _home/
-├── (auth)/
-│   ├── +layout.svelte
-│   └── login/
+│   ├── _home/
+│   └── menu/
 │       ├── +page.svelte
 │       └── +page.server.ts
-├── (user)/user/
-│   ├── +layout.svelte
-│   ├── +layout.server.ts
-│   └── +page.svelte
 ├── (admin)/admin/
 │   ├── +layout.svelte
-│   ├── +layout.server.ts
 │   └── +page.svelte
 ├── manifest.json/
 ├── robots.txt/
 └── sitemap.xml/
 ```
 
-Only literal directory names appear in URLs. Each group inherits the root directly, so sign-in needs no layout reset. Add future account and admin sections beneath their respective URL directories.
+## Layout ownership
+
+| Routes                | Layout chain  | Main landmark      |
+| --------------------- | ------------- | ------------------ |
+| `/`, `/ar`            | Root → public | Public layout      |
+| `/menu`, `/ar/menu`   | Root → public | Same public layout |
+| `/admin`, `/ar/admin` | Root → admin  | Admin layout       |
+
+- **Root** imports [global CSS](src/routes/layout.css) once, including fonts, theme tokens and shared styles. Mount ModeWatcher and all site-wide widgets once here. If Void adopts navigation progress or a toast host like new-abq, register them here too. Keep the localized manifest, icons, document metadata and skip link here. Render children directly so each layout can place its navigation outside the main content.
+- **Public** uses [the existing layout](<src/routes/(app)/+layout.svelte>) for both home and menu. Keep the same header, site controls, Lenis behavior and focusable `<main id="main" tabindex="-1">`. Pages supply content inside this landmark. The current footer belongs to the homepage.
+- **Admin** uses a sibling group with its own navigation and one focusable `<main id="main" tabindex="-1">` around `{@render children()}`. It inherits root styles and widgets without the public header or Lenis. The literal `admin` directory supplies the URL segment.
+
+No `@` reset is needed. The menu intentionally inherits the public layout, and admin sits outside `(app)`. A reset on either group directly below root would skip nothing.
 
 ## 1. Extract the public layout
 
-- [ ] Keep global CSS, document metadata, localized manifest, ModeWatcher, the shared skip link and child rendering in the [root layout](src/routes/+layout.svelte). Preserve root SSR and trailing-slash options.
-- [ ] Move the public header, full-height wrapper with `id="top"`, main landmark, Lenis setup and navigation scroll handling into `(app)/+layout.svelte`. Check that Lenis releases its listeners on exit. Keep the existing footer in the homepage until another public page needs it.
-- [ ] Move [the homepage](src/routes/+page.svelte), [booking action](src/routes/+page.server.ts) and the complete `_home/` directory together, preserving in-progress edits. Update the Anton font URL in [layout.css](src/routes/layout.css) to `./(app)/_home/art/anton.woff2`. Verify the page preload and CSS load the same asset.
-- [ ] Update [routing guidance](.agents/rules/routing-layout.md) and [the project map](PROJECT_STRUCTURE.md) with layout ownership and moved paths. Verify both home URLs, section anchors, font loading and booking submissions before adding new routes.
+- [x] Keep global CSS, document metadata, localized manifest, ModeWatcher, the shared skip link and child rendering in the [root layout](src/routes/+layout.svelte). Preserve root SSR and trailing-slash options.
+- [x] Move the public header, full-height wrapper with `id="top"`, main landmark, Lenis setup and navigation scroll handling into `(app)/+layout.svelte`. Check that Lenis releases its listeners on exit. Keep the existing footer in the homepage until another public page needs it.
+- [x] Move [the homepage](<src/routes/(app)/+page.svelte>), [booking action](<src/routes/(app)/+page.server.ts>) and the complete `_home/` directory together, preserving in-progress edits. Update the Anton font URL in [layout.css](src/routes/layout.css) to `./(app)/_home/art/anton.woff2`. Verify the page preload and CSS load the same asset.
+- [x] Update [routing guidance](.agents/rules/routing-layout.md) and [the project map](PROJECT_STRUCTURE.md) with layout ownership and moved paths. Verify both home URLs, section anchors, font loading and booking submissions before adding new routes.
 
-## 2. Establish authentication and access checks
+## 2. Add menu and admin independently
 
-- [ ] Select the identity provider, session storage and trusted source of admin permissions before implementing sign-in. Void currently has localization middleware and no session integration. Keep these choices independent of the public layout change.
-- [ ] Extend [the server hook](src/hooks.server.ts) to resolve verified identity into typed request locals, preserving Paraglide's copied request, language and direction handling. Keep [rerouting](src/hooks.ts) intact.
-- [ ] Gate both protected groups by matched route ID on every request. Redirect anonymous visitors to localized sign-in. Return a localized 403 for signed-in users without admin access. Keep sign-in outside these guards. If supporting a return destination, accept only validated local destinations.
-- [ ] Centralize permission checks in `src/lib/server/`. Enforce access in protected data operations, actions and endpoints independently of layout execution. Scope user queries to the verified account. Return only display fields from layout loads.
-- [ ] Implement server-handled sign-in and POST sign-out with session invalidation. Refresh layout data after identity changes. Keep personalized responses private and out of prerendered output.
+- [x] Follow the [menu plan](MENU_ROUTE_PLAN.md). Use ordinary page files under `(app)/menu/`. Check that homepage section links in the shared header reach the localized homepage from the menu.
+- [x] Create the admin layout under `(admin)/admin/` with an informational placeholder only. Keep it out of the public sitemap. Layout separation provides no access control. Keep sensitive content and operations unavailable until server authorization is in place.
 
-## 3. Build the three new layouts
+## 3. Verify before release
 
-- [ ] Give sign-in a minimal layout, users an account header and admins a dedicated navigation bar. Reuse [SiteControls](src/lib/components/app/SiteControls.svelte). Provide exactly one focusable `<main id="main" tabindex="-1">` per rendered page so the root skip link works in every group.
-- [ ] Link to sign-in or the account from the public header. Show admin navigation only to authorized users. Use `page.route.id` for active links, `aria-current` for the current page and `resolve(localizedPath(...))` for destinations.
-- [ ] Add matching English and Arabic labels, page titles, errors and accessible names. Preserve equivalent language-switch destinations, RTL order, keyboard focus and usable server-rendered navigation.
-- [ ] In the same change, restrict [sitemap discovery](src/routes/sitemap.xml/+server.ts) to indexable public pages. It currently includes every static page route. Add noindex metadata to auth, user and admin layouts. Preserve homepage canonical links, alternates and structured data.
+- [x] On every implemented route in both languages, inspect server-rendered HTML for exactly one main landmark. Activate the root skip link with the keyboard and verify focus reaches that landmark.
+- [x] Check that home and menu share the header, theme and scrolling behavior. Verify public scrolling listeners are released on entry and restored on return. Confirm the theme persists and global widgets appear only once.
 
-## 4. Verify before release
-
-- [ ] Test direct loads, client navigation, back navigation and language switching in both locales. Check mobile widths, keyboard navigation, reduced motion and JavaScript-disabled HTML. Confirm the public header and footer never appear in private areas.
-- [ ] Test anonymous, ordinary and admin sessions against both protected URLs and direct action requests. Check expired sessions, logout followed by Back, denied cross-account access and absence of private data in redirects and errors.
-- [ ] Inspect the built sitemap for both homepage URLs and no private or sign-in URLs. Verify the manifest and robots endpoints still resolve.
-- [ ] Run Svelte MCP checks on changed components, then `pnpm check`, `pnpm lint` and `pnpm build`. Refresh the project map and run `graphify update .` after structural changes. Review tracked and untracked files.
+- [ ] Test direct loads, client navigation, back navigation and language switching in both locales. Check mobile widths, keyboard navigation, reduced motion and JavaScript-disabled HTML.
+- [x] Confirm the sitemap includes both homepage URLs and the manifest and robots endpoints resolve.

@@ -210,7 +210,7 @@
 									</filter>
 								</svg>
 								<enhanced:img
-									src="../../../static/Void-Logo.png?w=360;480;600;720;900;1080;1344"
+									src="../../../../static/Void-Logo.png?w=360;480;600;720;900;1080;1344"
 									loading="lazy"
 									fetchpriority="low"
 									decoding="async"

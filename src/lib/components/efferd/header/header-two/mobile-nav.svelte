@@ -5,7 +5,7 @@
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { navLinks } from './nav-links.js';
+	import { homeLink, navLinks } from './nav-links.js';
 	let mounted = $state(false);
 	onMount(() => {
 		mounted = true;
@@ -20,7 +20,7 @@
 				<MenuIcon aria-hidden="true" />
 			</summary>
 			<ul class="absolute inset-x-0 top-full grid border-b bg-background p-4 text-foreground">
-				{#each navLinks as link (link.href)}
+				{#each navLinks() as link (link.href)}
 					<li>
 						<Button variant="ghost" class="h-11 w-full" href={link.href}>{link.label()}</Button>
 					</li>
@@ -66,7 +66,7 @@
 
 				<nav aria-label={m.nav_main()} class="mt-12 overflow-y-auto overscroll-contain">
 					<ul class="grid gap-y-2">
-						{#each navLinks as link (link.href)}
+						{#each navLinks() as link (link.href)}
 							<li>
 								<Button
 									class="min-h-11 justify-start"
@@ -82,7 +82,7 @@
 					<Button
 						variant="secondary"
 						class="mt-4 h-11 w-full"
-						href="#visit"
+						href={homeLink('#visit')}
 						onclick={() => (open = false)}
 					>
 						{m.home_visit()}

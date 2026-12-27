@@ -14,7 +14,7 @@ See the [project map](../PROJECT_STRUCTURE.md), [product decisions](../VOID_DISC
 
 Keep shadcn-svelte Rhea and the existing aliases in [components.json](../components.json). Use the original Svelte registries directly. The installed bits-ui primitives and David Haz’s Svelte Bits are separate projects.
 
-The [hero](../src/routes/_home/Hero.svelte) loads [CrystalizedBall](../src/lib/components/svelte-bits/CrystalizedBall.svelte) behind the carousel. Preserve the [Svelte Bits license](../src/lib/components/svelte-bits/LICENSE.txt). The [theme toggle](../src/lib/components/magic/animated-theme-toggler/animated-theme-toggler.svelte) uses ModeWatcher.
+The [hero](<../src/routes/(app)/_home/Hero.svelte>) loads [CrystalizedBall](../src/lib/components/svelte-bits/CrystalizedBall.svelte) behind the carousel. Preserve the [Svelte Bits license](../src/lib/components/svelte-bits/LICENSE.txt). The [theme toggle](../src/lib/components/magic/animated-theme-toggler/animated-theme-toggler.svelte) uses ModeWatcher.
 
 Do not run a registry initializer over the project. Check generated imports against #lib and the current shadcn-svelte configuration. Use only the chosen components. Avoid continuous animation on the menu. Ensure text stays readable before hydration, with reduced motion and if a dynamic import fails. Provide visible keyboard focus independent of effects.
 

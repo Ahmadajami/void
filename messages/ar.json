@@ -3,7 +3,7 @@
 	"nav_main": "التنقّل الرئيسي",
 	"nav_open": "افتح قائمة التنقّل",
 	"nav_close": "سكّر قائمة التنقّل",
-	"nav_description": "اختار قسم من الصفحة الرئيسية.",
+	"nav_description": "اختر صفحة أو قسماً.",
 	"nav_change_language": "تغيير اللغة",
 	"nav_toggle_theme": "الوضع الداكن",
 	"nav_language_name": "العربية",
@@ -101,5 +101,9 @@
 	"booking_copy": "انسخ الرسالة",
 	"booking_copied": "اننسخت الرسالة.",
 	"booking_failed": "تعذّر تجهيز الرسالة. حاول مرة أخرى.",
-	"booking_manual": "حدّد الرسالة اللي فوق وانسخها يدويّاً."
+	"booking_manual": "حدّد الرسالة اللي فوق وانسخها يدويّاً.",
+	"menu_explore": "تصفّح المنيو",
+	"menu_description": "اكتشف القهوة والمشروبات الباردة والوجبات الخفيفة والأراكيل في VOID بدمشق.",
+	"admin_title": "الإدارة",
+	"admin_unavailable": "أدوات الإدارة غير متاحة حالياً."
 }

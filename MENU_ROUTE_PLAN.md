@@ -4,9 +4,11 @@ Use the [interactive prototype](void-menu.html) for visual direction and the [di
 
 ## 1. Connect the public route
 
-- [ ] Add `src/routes/menu/+page.svelte` and `+page.server.ts` under the current public layout. If the [layout migration](ROUTE_LAYOUT_PLAN.md) lands first, use `src/routes/(app)/menu/` instead. Maintain one route for `/menu` and `/ar/menu`. Reuse the header, theme controls, skip link and main landmark.
-- [ ] Keep the [homepage teaser](src/routes/_home/Menu.svelte) between Rooms and Visit. Replace its Visit action with “Explore the menu” and link category labels to stable section IDs. Point desktop and mobile Café menu links directly to the localized page. Resolve other homepage fragments against the localized home URL from the menu. Preserve existing inbound home links to `#menu`.
-- [ ] Use [site helpers](src/lib/site.ts) and the shared SEO component. Publish clean canonical URLs and reciprocal alternates including x-default. Keep spot and search parameters out of metadata and the sitemap. Verify both menu URLs appear once when indexable. Keep the sample preview private.
+The live route displays the existing café categories only. Keep sample prices, recipes and ordering tools in a private preview.
+
+- [x] Add `+page.svelte` and `+page.server.ts` under `src/routes/(app)/menu/`. Maintain one route for `/menu` and `/ar/menu`. Inherit the [public layout](ROUTE_LAYOUT_PLAN.md) exactly as the homepage does. Reuse its header, theme controls, scrolling and main landmark, plus the root skip link. Do not add a layout reset or a second `<main>`.
+- [x] Keep the [homepage teaser](<src/routes/(app)/_home/Menu.svelte>) between Rooms and Visit. Replace its Visit action with “Explore the menu” and link category labels to stable section IDs. Point desktop and mobile Café menu links directly to the localized page. Resolve other homepage fragments against the localized home URL from the menu. Preserve existing inbound home links to `#menu`.
+- [x] Use [site helpers](src/lib/site.ts) and the shared SEO component. Publish clean canonical URLs and reciprocal alternates including x-default. Keep spot and search parameters out of metadata and the sitemap. Verify both menu URLs appear once when indexable. Keep the sample preview private.
 
 ## 2. Build the browsing experience
 

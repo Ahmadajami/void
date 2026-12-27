@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { localizedPath } from '#lib/site.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { section, label, title, description, subtitle } from './styles.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -6,9 +9,9 @@
 	import { Utensils } from '@lucide/svelte';
 	import Wind from '@lucide/svelte/icons/wind';
 	const menu = [
-		[Coffee, m.home_coffee(), m.home_mix()],
-		[Utensils, m.home_snacks(), m.home_order()],
-		[Wind, m.home_shisha(), m.home_flavor()]
+		['coffee', Coffee, m.home_coffee(), m.home_mix()],
+		['snacks', Utensils, m.home_snacks(), m.home_order()],
+		['shisha', Wind, m.home_shisha(), m.home_flavor()]
 	] as const;
 </script>
 
@@ -33,21 +36,25 @@
 		<p class={label}>{m.home_menu()}</p>
 		<h2 class={title}>{m.home_food()}</h2>
 		<div class="grid gap-6 pt-3">
-			{#each menu as [Icon, item, detail] (item)}
+			{#each menu as [id, Icon, item, detail] (id)}
 				<div class="flex gap-4 border-t pt-6">
 					<Icon class="mt-1 shrink-0 text-primary-text" aria-hidden="true" />
 					<div>
-						<h3 class={subtitle}>{item}</h3>
+						<h3 class={subtitle}>
+							<a class="hover:underline" href={resolve(localizedPath('/menu#' + id, getLocale()))}>
+								{item}
+							</a>
+						</h3>
 						<p class={description}>{detail}</p>
 					</div>
 				</div>
 			{/each}
 			<Button
 				variant="secondary"
-				href="#visit"
+				href={resolve(localizedPath('/menu', getLocale()))}
 				class="h-auto min-h-12 w-fit max-w-full rounded-full px-5 text-center whitespace-normal"
 			>
-				{m.menu_service()} · {m.home_visit()}
+				{m.menu_explore()}
 			</Button>
 		</div>
 	</div>

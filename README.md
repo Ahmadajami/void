@@ -11,7 +11,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Visit `/` for English or `/ar` for Arabic. Start with the [homepage](src/routes/+page.svelte) and the [project map](PROJECT_STRUCTURE.md).
+Visit `/` for English or `/ar` for Arabic. Start with the [homepage](<src/routes/(app)/+page.svelte>) and the [project map](PROJECT_STRUCTURE.md).
 
 ## Customize or reuse
 

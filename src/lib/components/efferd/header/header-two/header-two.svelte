@@ -1,13 +1,15 @@
 <script lang="ts">
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import { Signature } from '#lib/components/spell/signature/index.js';
-	import { siteName } from '#lib/site.js';
+	import { resolve } from '$app/paths';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { localizedPath, siteName } from '#lib/site.js';
 	import SiteControls from '#lib/components/app/SiteControls.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { createScroll } from '#lib/hooks/use-scroll.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import MobileNav from './mobile-nav.svelte';
-	import { navLinks } from './nav-links.js';
+	import { homeLink, navLinks } from './nav-links.js';
 	const scroll = createScroll(10);
 </script>
 
@@ -21,11 +23,16 @@
 		aria-label={m.nav_main()}
 		class="flex min-h-17 items-center justify-between gap-2 px-[4vw] sm:min-h-21 sm:px-[6vw]"
 	>
-		<a class="brand text-primary-text" href="#top" aria-label={siteName} dir="ltr">
+		<a
+			class="brand text-primary-text"
+			href={resolve(localizedPath('/#top', getLocale()))}
+			aria-label={siteName}
+			dir="ltr"
+		>
 			<Signature />
 		</a>
 		<ul class="hidden items-center gap-1 lg:flex">
-			{#each navLinks as { label, href } (href)}
+			{#each navLinks() as { label, href } (href)}
 				<li>
 					<Button variant="ghost" {href} class="h-11 text-[0.93rem] text-muted-foreground">
 						{label()}
@@ -35,7 +42,11 @@
 		</ul>
 		<div class="flex items-center gap-1 sm:gap-4">
 			<SiteControls />
-			<Button variant="secondary" class="hidden h-11 rounded-full px-5 sm:flex" href="#visit">
+			<Button
+				variant="secondary"
+				class="hidden h-11 rounded-full px-5 sm:flex"
+				href={homeLink('#visit')}
+			>
 				{m.home_visit()}<ArrowUpRight aria-hidden="true" class="rtl:-scale-x-100" />
 			</Button>
 			<MobileNav />

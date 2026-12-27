@@ -17,9 +17,32 @@ Apply these rules when adding or editing forms. Follow the [component rules](com
 - Give each form a dedicated component. Keep page-specific forms beside their route. Create one Superforms instance per form. Give simultaneous instances of the same schema distinct IDs. For dialogs, let the caller own the instance and pass it as a typed prop.
 - Define each schema once in `src/lib/schemas/*.schema.ts` and export its type. Use a schema factory for localized messages. Resolve Paraglide messages in the active locale and follow the [localization rules](localization.md).
 - Use `zod4Client(schema)` from `sveltekit-superforms/adapters` for client validation. Validate each step of multi-step forms before advancing. For server submissions, validate again with `superValidate` and `zod4(schema)` before using the data.
-- When initializing from page props, use `superForm(untrack(() => data.form), options)`. Type incoming data as `SuperValidated<Infer<S>>` and an existing instance as `SuperForm<Infer<S>>`. Account for `InferIn<S>` when input and output differ.
 - Choose explicit, type-safe initial values for unions, selections and repeated rows. Model empty inputs explicitly or use Superforms proxies. Avoid casts that disguise invalid defaults. Attach cross-field errors to the relevant controls.
 - Use the instance's `use:enhance` and submission stores. Handle results through `onUpdated` and `onError`. Avoid mirroring form state or triggering feedback with `$effect`. Clear stale success messages and drafts when input changes.
+
+## Typing a separate form component
+
+Export the schema type beside its definition. For a schema object in `src/lib/schemas/login.schema.ts`, use `export type LoginSchema = typeof loginSchema;`. For a localized schema factory, use `export type BookingSchema = ReturnType<typeof bookingSchema>;`.
+
+Pass the validated form from the page as `<LoginForm data={data.form} />`. In the child, import the schema type through `#lib`, type the `data` prop as `SuperValidated<Infer<LoginSchema>>` and initialize Superforms from that prop directly.
+
+```svelte
+<script lang="ts">
+	import type { LoginSchema } from '#lib/schemas/login.schema.js';
+	import { untrack } from 'svelte';
+	import { superForm, type Infer, type SuperValidated } from 'sveltekit-superforms';
+
+	let { data }: { data: SuperValidated<Infer<LoginSchema>> } = $props();
+
+	const { form, errors, enhance } = superForm(untrack(() => data));
+</script>
+
+<form method="POST" use:enhance>
+	<!-- Form fields -->
+</form>
+```
+
+When schema input and output differ, supply the message and input types, as in `SuperValidated<Infer<BookingSchema>, string, InferIn<BookingSchema>>` for booking. If the parent already owns the instance, accept `SuperForm<Infer<S>>` and reuse it. Use `untrack(() => data.form)` only when initializing from the full page data.
 
 ## shadcn-svelte fields
 
@@ -32,5 +55,36 @@ Apply these rules when adding or editing forms. Follow the [component rules](com
 
 - Render the form on the server and validate POST requests in the homepage action. Support native and enhanced submissions. Generate a draft only after validation succeeds. Keep room links and booking instructions usable before hydration. Never imply that preparing a draft sends or confirms a booking.
 - Preserve the selected VIP room. Require a positive whole player count for lounge seating and positive whole hours for fixed sessions. Ignore inactive fields. Check the start date and time together in `Asia/Damascus`.
+
+## SvelteKit server actions
+
+Export [form actions](https://svelte.dev/docs/kit/form-actions) from `+page.server.ts`. Pair a default action with `<form method="POST">` or use named actions with `<form method="POST" action="?/save">` for a handler named `save`. Never mix both styles on one page. A form in a shared layout can post to a localized page URL. Keep standalone HTTP handlers such as logout in `+server.ts`.
+
+This minimal example initializes and validates a form. Preserve the [booking action](<../../src/routes/(app)/+page.server.ts>) defaults, preprocessing and draft generation when editing that route.
+
+```ts
+import { fail } from '@sveltejs/kit';
+import { superValidate } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
+import { bookingSchema } from '#lib/schemas/booking.schema.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async () => {
+	const form = await superValidate(zod4(bookingSchema()));
+	return { form };
+};
+
+export const actions = {
+	default: async ({ request }) => {
+		const form = await superValidate(request, zod4(bookingSchema()));
+		if (!form.valid) return fail(400, { form });
+		return { form };
+	}
+} satisfies Actions;
+```
+
+- Check permissions on every protected POST. Validate before writing and remove secrets from all returned form data. Return field errors with `setError` or validation failures with `fail`. On success return safe data or call `redirect(303, localizedDestination)`.
+- In `+page.svelte`, `let { data, form }: PageProps = $props();` exposes load data and the latest action result respectively. For the example, `data.form` initializes Superforms and `form?.form` contains the submitted result after a native POST. Use the instance's enhancement for JavaScript submissions.
+- After a native POST without a redirect, Kit reruns loads before rendering. The server hook runs before the action only. If the action changes a session cookie, update the corresponding `locals` too when subsequent loads need the new session.
 
 **Verify** valid and invalid submissions, keyboard focus, error announcements, English and Arabic layouts, and behavior before hydration. For booking, test room changes, open sessions and the Damascus date boundary. Run the checks in [AGENTS.md](../../AGENTS.md).

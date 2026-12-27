@@ -12,12 +12,14 @@ The live route displays the existing café categories only. Keep sample prices, 
 
 ## 2. Build the browsing experience
 
-- [ ] Return a bilingual fixture catalog from the server load. Include stable IDs, category, names, descriptions, optional photos, availability, published integer prices in new SYP, variants and allowed extras. Keep UI components and types beside the page. Translate interface copy and errors in both message catalogs.
-- [ ] Render one accessible heading and the catalog in the initial HTML. Layer the latte over oversized MENU lettering with a decorative outline above it. Reuse Anton and optimized local art. Stagger English letters after hydration, keep Arabic joined and skip motion when requested. Keep the heading visible without JavaScript.
-- [ ] Use linked categories, compact mobile rows, a desktop grid and sticky order summary. Enhance with bilingual search, empty results, sold-out labels and a mobile review button showing count and total. Provide a text-first layout for missing photos. Keep controls reachable at 320px and 200% zoom.
+- [x] Return a bilingual fixture catalog from the server load only in development. Include stable IDs, category, names, descriptions, optional photos, availability, published integer prices in new SYP, variants and allowed extras. Keep UI components and types beside the page. Translate interface copy and errors in both message catalogs.
+- [x] Render one accessible heading and the catalog in the initial HTML. Layer the latte over oversized MENU lettering with a decorative outline above it. Reuse Anton and optimized local art. Stagger English letters after hydration, keep Arabic joined and skip motion when requested. Keep the heading visible without JavaScript.
+- [x] Use inline category links, compact mobile rows and a full-width desktop card grid. Include bilingual search, an empty state, sold-out labels and a text-first layout for missing photos. Expose read-only details through native disclosures before hydration and a centered dialog afterwards.
+- [ ] Verify controls at 320px and 200% zoom, keyboard focus restoration and the mobile and desktop layouts in a browser.
 
 ## 3. Build the cart and review flow
 
+- [ ] Add a sticky order summary and a mobile review button showing count and total.
 - [ ] Resolve a code such as `?spot=c03` against active locations. Show the selected seat with a Change action. Allow manual selection for missing or invalid codes. Require a valid location at review. QR codes cannot prove physical presence.
 - [ ] Add simple items immediately. For configurable items use a mobile sheet or desktop dialog with required choices, preset mixes, extra limits, quantities, notes and a running subtotal. Restore focus on close. Provide a standard form path before hydration.
 - [ ] Merge only identical configurations and notes. Support editing, removing and returning to browsing. Keep cart state per guest across locale changes, navigation and retries. Use a short-lived server cart keyed by an opaque guest cookie for form submissions. Keep personal details out of URLs.

@@ -62,7 +62,7 @@
 						<Button
 							{...props}
 							aria-label={m.nav_close()}
-							class="absolute end-4 top-2 size-11"
+							class="absolute inset-e-4 top-2 size-11"
 							size="icon"
 							variant="ghost"
 						>

@@ -1,55 +1,71 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { SlideUpText } from '#lib/components/spell/slide-up-text/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+
+	const arabic = $derived(getLocale() === 'ar');
+	const title = $derived(m.menu_title().toUpperCase());
 	let mounted = $state(false);
 	onMount(() => {
 		mounted = true;
 	});
 </script>
 
+{#snippet glyph(value: string)}
+	<svg
+		aria-hidden="true"
+		viewBox={arabic ? '0 0 1000 250' : '0 0 250 250'}
+		preserveAspectRatio="none"
+		class="h-full min-w-0 flex-1 overflow-visible"
+	>
+		<text
+			class={{ 'font-display': !arabic }}
+			x={arabic ? 500 : 0}
+			y={arabic ? 190 : 232}
+			text-anchor={arabic ? 'middle' : 'start'}
+			font-size={arabic ? 210 : 248}
+			font-weight={arabic ? 'bold' : 'normal'}
+			textLength={arabic ? 970 : 245}
+			lengthAdjust="spacingAndGlyphs"
+		>
+			{value}
+		</text>
+	</svg>
+{/snippet}
+
 <h1
-	class={[
-		'relative isolate grid h-[clamp(12rem,33vw,26rem)] place-items-center overflow-hidden rounded-2xl bg-primary text-image-foreground',
-		{ mounted }
-	]}
+	class="relative isolate grid h-[clamp(12rem,33vw,26rem)] place-items-center overflow-hidden rounded-2xl bg-primary text-image-foreground"
 >
 	<span class="sr-only">{m.menu_title()}</span>
 	{#each ['solid', 'outline'] as layer (layer)}
-		<svg
+		<span
 			aria-hidden="true"
-			viewBox="0 0 1000 250"
-			preserveAspectRatio="none"
-			class={['absolute h-4/5 w-[90%] overflow-visible', { edge: layer === 'outline' }]}
+			class={[
+				'absolute flex h-4/5 w-[90%]',
+				{ edge: layer === 'outline', solid: layer === 'solid' }
+			]}
 		>
-			{#if getLocale() === 'ar'}
-				<text
-					x="500"
-					y="190"
-					text-anchor="middle"
-					font-size="210"
-					font-weight="bold"
-					textLength="970"
-					lengthAdjust="spacingAndGlyphs"
+			{#if mounted && !prefersReducedMotion.current}
+				<SlideUpText
+					split={arabic ? 'words' : 'characters'}
+					stagger={0.055}
+					triggerOnView={true}
+					once={false}
+					class="flex size-full"
+					wordClass="size-full"
+					charClass="min-w-0 flex-1 [&>span]:flex [&>span]:size-full"
+					unit={glyph}
 				>
-					{m.menu_title()}
-				</text>
+					{title}
+				</SlideUpText>
 			{:else}
-				{#each [...m.menu_title().toUpperCase()] as letter, i (i)}
-					<text
-						class="font-display"
-						font-size="248"
-						x={250 * i}
-						y="232"
-						textLength="245"
-						lengthAdjust="spacingAndGlyphs"
-						style:--delay={i * 55 + 'ms'}
-					>
-						{letter}
-					</text>
+				{#each arabic ? [title] : [...title] as value, i (i)}
+					{@render glyph(value)}
 				{/each}
 			{/if}
-		</svg>
+		</span>
 	{/each}
 	<enhanced:img
 		src="../../_home/art/latte.png?w=240;480;720;900;1080"
@@ -70,7 +86,7 @@
 			),
 			radial-gradient(ellipse, var(--color-brand), var(--void-violet) 85%);
 	}
-	svg {
+	.solid {
 		fill: currentColor;
 	}
 	.edge {
@@ -79,16 +95,5 @@
 		stroke: currentColor;
 		stroke-width: 1.5;
 		opacity: 0.85;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.mounted:lang(en) text {
-			animation: rise 0.48s ease-out var(--delay) backwards;
-		}
-	}
-	@keyframes rise {
-		from {
-			transform: translateY(12px);
-			opacity: 0.75;
-		}
 	}
 </style>

@@ -105,10 +105,12 @@
 					paused={!motion.active}
 					dpr={1}
 					opacity={0.45}
+					streakCount={1}
+					density={0.3}
 					fade={0.3}
 					lightMode={mode.current === 'light'}
 					intro={false}
-					mouseInteraction={false}
+					mouseInteraction={true}
 					holdToWarp={false}
 				/>
 				{#snippet failed()}{/snippet}

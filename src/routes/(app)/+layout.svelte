@@ -4,13 +4,49 @@
 	import { enableSmoothScroll, lenis } from '#lib/lenis.ts';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 
 	let { children }: LayoutProps = $props();
 
 	const finePointer = new MediaQuery('(any-pointer:fine)');
 	$effect(() => {
 		if (finePointer.current && !prefersReducedMotion.current) return enableSmoothScroll();
+	});
+
+	onNavigate(({ from, to, complete }) => {
+		const home = '/(app)';
+		const menu = '/(app)/menu';
+		const betweenPages =
+			(from?.route.id === home && to?.route.id === menu) ||
+			(from?.route.id === menu && to?.route.id === home);
+		if (!betweenPages || (to?.url.hash && to.url.hash !== '#top')) return;
+		if (
+			!document.startViewTransition ||
+			prefersReducedMotion.current ||
+			document.activeViewTransition
+		)
+			return;
+
+		const root = document.documentElement;
+		if (root.hasAttribute('data-page-transition')) return;
+
+		return new Promise<void>((resolve) => {
+			root.setAttribute('data-page-transition', '');
+			const cleanup = () => root.removeAttribute('data-page-transition');
+			try {
+				const transition = document.startViewTransition(async () => {
+					// Release SvelteKit before waiting for it to render the destination.
+					resolve();
+					await complete.catch(() => transition.skipTransition());
+				});
+				// A theme change can supersede the snapshots before they're ready.
+				transition.ready.catch(() => {});
+				transition.finished.then(cleanup, cleanup);
+			} catch {
+				cleanup();
+				resolve();
+			}
+		});
 	});
 
 	afterNavigate(({ to, type }) => {

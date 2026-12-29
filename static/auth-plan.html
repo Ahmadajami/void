@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+		name="robots"
+		content="noindex,nofollow"
+	/><title>VOID — Authentication plan / خطة التسجيل والدخول</title
+	><style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: auto;
+			max-width: 1100px;
+			padding: 0 5vw 6rem;
+			background: radial-gradient(ellipse 75% 420px at 85% 0, #382347, transparent), #100e15;
+			color: #faf6ff;
+			font:
+				17px/1.7 system-ui,
+				sans-serif;
+		}
+		nav,
+		footer {
+			display: flex;
+			gap: 1.2rem;
+			align-items: center;
+			flex-wrap: wrap;
+			padding: 22px 0;
+			border-bottom: 1px solid #43394e;
+		}
+		b {
+			font: 900 24px system-ui;
+			letter-spacing: 3px;
+			margin-inline-end: auto;
+		}
+		a {
+			color: #dfbaff;
+			text-underline-offset: 5px;
+		}
+		a:focus-visible {
+			outline: 3px solid white;
+			outline-offset: 4px;
+		}
+		small,
+		code {
+			color: #dfbaff;
+			font: 15px/1.7 monospace;
+			direction: ltr;
+			unicode-bidi: isolate;
+			overflow-wrap: anywhere;
+		}
+		header {
+			margin: 4rem 0 3rem;
+		}
+		h1 {
+			font-size: clamp(2.25rem, 6vw, 4.6rem);
+			line-height: 1.22;
+			margin: 0.6rem 0;
+		}
+		p {
+			color: #d2cadc;
+			margin: 0.55rem 0;
+		}
+		header p {
+			max-width: 65ch;
+			font-size: 1.16rem;
+		}
+		h2 {
+			margin: 3rem 0 1rem;
+			font-size: 1.5rem;
+		}
+		section {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+			gap: 14px;
+		}
+		article {
+			padding: 1.4rem;
+			background: #1e1926;
+			border: 1px solid #40364c;
+			border-radius: 16px;
+			min-width: 0;
+		}
+		article:last-child:nth-child(odd) {
+			grid-column: 1/-1;
+		}
+		h3 {
+			margin: 0 0 0.55rem;
+			font-size: 1.18rem;
+		}
+		footer {
+			margin-top: 3rem;
+		}
+		div + div {
+			display: none;
+		}
+		body:has(#ar:target) #en {
+			display: none;
+		}
+		#ar:target {
+			display: block;
+		}
+		#ar {
+			line-height: 1.95;
+		}
+		@media print {
+			body,
+			article,
+			p,
+			code,
+			small,
+			a {
+				background: white;
+				color: black;
+			}
+			article {
+				break-inside: avoid;
+			}
+			nav,
+			footer {
+				display: none;
+			}
+		}
+	</style>
+	<body>
+		<main>
+			<div id="en" lang="en" dir="ltr">
+				<nav>
+					<b>VOID</b><a href="auth-db.html#en">Authentication database</a
+					><a href="#ar" lang="ar">العربية</a>
+				</nav>
+				<header>
+					<small>01 / 02</small>
+					<h1>Authentication plan</h1>
+					<p>
+						Secure the dashboard first. Then open optional Club registration while keeping guest
+						ordering available.
+					</p>
+				</header>
+				<h2>Actor scenarios</h2>
+				<section>
+					<article>
+						<h3>Guest</h3>
+						<p>
+							A guest scans a table QR code and orders without registering. The order creates no
+							membership or marketing subscription.
+						</p>
+					</article>
+					<article>
+						<h3>New member</h3>
+						<p>
+							Maya joins with her name, phone and password. She skips her birthday and offers. Her
+							profile opens with an unverified number and no imported purchases.
+						</p>
+					</article>
+					<article>
+						<h3>Returning member</h3>
+						<p>
+							Maya signs in by phone, unsubscribes from offers and requests a reward. Staff check a
+							fresh code sent from her registered WhatsApp before redemption.
+						</p>
+					</article>
+					<article>
+						<h3>Owner</h3>
+						<p>
+							The Owner creates a Staff account and grants order processing. Removing that grant
+							blocks the next order request, even from an open tab.
+						</p>
+					</article>
+					<article>
+						<h3>Staff</h3>
+						<p>
+							A new employee signs in and sees access pending and logout. After receiving order
+							access they can process orders when available, but cannot manage staff or read
+							purchase history.
+						</p>
+					</article>
+					<article>
+						<h3>Recovery operator</h3>
+						<p>
+							A member forgot their password. The Owner or Staff with accounts.recover checks the
+							verified WhatsApp sender and sends a single-use link to that number. If unavailable,
+							require an in-person check. Leave the account unchanged if proof fails.
+						</p>
+					</article>
+				</section>
+				<h2>01 / Operator access first</h2>
+				<section>
+					<article>
+						<h3>Private setup</h3>
+						<p>
+							Run the proposed command with a hidden password prompt and confirm the database.
+							Serialize setup and create the first Owner, account and audit entry atomically. Refuse
+							repeats. No public operator signup.
+						</p>
+						<code>pnpm auth:create-owner</code>
+					</article>
+					<article>
+						<h3>Dashboard</h3>
+						<p>
+							Move the shell into a protected route group. Redirect anonymous visitors to a
+							standalone username and password form. On success issue a new session and redirect
+							with 303. Logout by POST revokes it.
+						</p>
+						<code>/admin/login · /admin · POST /admin/logout</code>
+					</article>
+					<article>
+						<h3>Permissions</h3>
+						<p>
+							Only the Owner provisions Staff, changes grants, resets Staff credentials or disables
+							accounts. Audit each change in the same transaction. Check current grants on every
+							protected read and write. Reject anonymous mutations with 401 and forbidden access
+							with 403.
+						</p>
+						<code>/admin/staff</code>
+					</article>
+				</section>
+				<h2>02 / VOID Club</h2>
+				<section>
+					<article>
+						<h3>Join</h3>
+						<p>
+							Collect name, phone, password and confirmation. Accept Arabic and Western digits and
+							normalize Syrian or international numbers. Birthday day and month are optional
+							together. Leave the single gifts and offers checkbox unchecked. On duplicate phone
+							offer sign-in or recovery without linking records.
+						</p>
+						<code>/club/signup</code>
+					</article>
+					<article>
+						<h3>Sign in and manage profile</h3>
+						<p>
+							Use phone and password. Redirect signed-in members to their profile. Show
+							verification, birthday, subscription and deletion request controls. Add balance and
+							rewards when loyalty launches. Verify WhatsApp before linking any existing membership.
+						</p>
+						<code>/club · /club/profile · POST /club/logout</code>
+					</article>
+					<article>
+						<h3>Reset password</h3>
+						<p>
+							Show WhatsApp instructions. Expire links after 15 minutes. In one transaction consume
+							the token, replace the password hash and revoke all sessions. Never accept name and
+							birthday alone.
+						</p>
+						<code>/club/recovery · /club/reset</code>
+					</article>
+				</section>
+				<h2>03 / Shared implementation and release</h2>
+				<section>
+					<article>
+						<h3>Server and forms</h3>
+						<p>
+							Extend the Paraglide hook with typed request identities. Use server-only Drizzle
+							services, SvelteKit actions, Superforms and localized Zod 4 schemas. Keep native
+							forms, keyboard focus and announced errors. Prefix Arabic routes with /ar.
+						</p>
+						<code>/ar/admin/login · /ar/club/signup</code>
+					</article>
+					<article>
+						<h3>Proposed safeguards</h3>
+						<p>
+							Use Argon2id and 15–128 characters without trimming passwords. Throttle before
+							verification. Return generic errors and strip passwords. Use separate HttpOnly,
+							SameSite=Lax cookies with Secure on HTTPS. Preserve origin checks and disable private
+							response caching.
+						</p>
+						<code>HttpOnly · SameSite=Lax · Secure · private, no-store</code>
+					</article>
+					<article>
+						<h3>Preview checklist</h3>
+						<p>
+							Use synthetic accounts in an isolated database. Test concurrent setup and signup,
+							cross-role requests, forged grants, disabled accounts, logout replay, reset reuse and
+							cross-origin posts. Check both languages with and without JavaScript. Inspect logs for
+							secrets and verify the hosting runtime before live setup.
+						</p>
+						<code>pnpm db:check · pnpm check · pnpm lint · pnpm build</code>
+					</article>
+				</section>
+				<footer>
+					<a href="auth-db.html#en">Authentication database</a><a href="#ar" lang="ar">العربية</a>
+				</footer>
+			</div>
+			<div id="ar" lang="ar" dir="rtl">
+				<nav>
+					<b>VOID</b><a href="auth-db.html#ar">قاعدة بيانات المصادقة</a
+					><a href="#en" lang="en">English</a>
+				</nav>
+				<header>
+					<small>01 / 02</small>
+					<h1>خطة التسجيل والدخول</h1>
+					<p>
+						نبدأ بحماية لوحة التحكم، ثم نفتح التسجيل الاختياري في النادي مع إبقاء الطلب متاحاً
+						للضيوف.
+					</p>
+				</header>
+				<h2>سيناريوهات الاستخدام</h2>
+				<section>
+					<article>
+						<h3>الزائر</h3>
+						<p>
+							يمسح الزائر رمز الطاولة ويطلب دون تسجيل. لا ينشئ الطلب عضوية ولا يفعّل اشتراكاً تسويقياً.
+						</p>
+					</article>
+					<article>
+						<h3>العضو الجديد</h3>
+						<p>
+							تسجّل مايا باسمها ورقم هاتفها وكلمة مرور، وتتجاوز تاريخ الميلاد والعروض. يفتح ملفها
+							برقم غير موثّق دون ربط مشتريات سابقة.
+						</p>
+					</article>
+					<article>
+						<h3>العضو الحالي</h3>
+						<p>
+							تدخل مايا برقمها وتلغي اشتراك العروض وتطلب مكافأة. يتحقق الموظف من رمز جديد ترسله من
+							واتساب المسجّل قبل صرف المكافأة.
+						</p>
+					</article>
+					<article>
+						<h3>المالك</h3>
+						<p>
+							ينشئ المالك حساب موظف ويمنحه صلاحية معالجة الطلبات. عند سحبها يُرفض الطلب التالي حتى من
+							تبويب مفتوح.
+						</p>
+					</article>
+					<article>
+						<h3>الموظف</h3>
+						<p>
+							يدخل الموظف الجديد فيرى انتظار الصلاحيات وخيار الخروج. بعد منحه صلاحية الطلبات يمكنه
+							معالجتها عند توفر الميزة، دون إدارة الفريق أو قراءة سجل المشتريات.
+						</p>
+					</article>
+					<article>
+						<h3>الموظف المخوّل بالاسترداد</h3>
+						<p>
+							نسي عضو كلمة مروره. يطابق المالك أو الموظف المخوّل رقم مرسل واتساب مع الرقم الموثّق
+							ويرسل إليه رابطاً لمرة واحدة. عند تعذّر ذلك يلزم التحقق حضورياً. يبقى الحساب كما هو إن
+							تعذّر إثبات الملكية.
+						</p>
+					</article>
+				</section>
+				<h2>01 / دخول فريق العمل أولاً</h2>
+				<section>
+					<article>
+						<h3>الإعداد الخاص</h3>
+						<p>
+							يطلب الأمر المقترح كلمة مرور مخفية وتأكيد قاعدة البيانات. تُنفّذ محاولات الإعداد
+							بالتتابع ويُنشأ الحساب والمالك وسجل التدقيق في معاملة واحدة. يُرفض التكرار ولا يوجد
+							تسجيل عام للفريق.
+						</p>
+						<code>pnpm auth:create-owner</code>
+					</article>
+					<article>
+						<h3>لوحة التحكم</h3>
+						<p>
+							تُنقل واجهة الإدارة إلى مجموعة محمية. يُوجّه الزائر إلى نموذج مستقل لاسم المستخدم وكلمة
+							المرور. عند النجاح تبدأ جلسة جديدة ويُعاد التوجيه برمز 303. يُبطل طلب الخروج الجلسة.
+						</p>
+						<code>/admin/login · /admin · POST /admin/logout</code>
+					</article>
+					<article>
+						<h3>الصلاحيات</h3>
+						<p>
+							ينفرد المالك بإنشاء حسابات الموظفين وتعديل الصلاحيات وإعادة تعيين كلمات مرورهم وتعطيل
+							الحسابات. يُسجّل كل تغيير ضمن المعاملة نفسها. تُفحص الصلاحيات عند كل قراءة وكتابة محمية.
+							تُرفض التعديلات المجهولة برمز 401 والوصول الممنوع برمز 403.
+						</p>
+						<code>/admin/staff</code>
+					</article>
+				</section>
+				<h2>02 / نادي VOID</h2>
+				<section>
+					<article>
+						<h3>إنشاء حساب</h3>
+						<p>
+							يُطلب الاسم والهاتف وكلمة المرور وتأكيدها. تُقبل الأرقام العربية والغربية وتُوحّد صيغة
+							الأرقام السورية والدولية. يوم وشهر الميلاد اختياريان معاً. اشتراك الهدايا والعروض غير
+							محدد مسبقاً. عند تكرار الرقم يُعرض الدخول أو الاسترداد دون ربط السجلات.
+						</p>
+						<code>/club/signup</code>
+					</article>
+					<article>
+						<h3>الدخول وإدارة الملف</h3>
+						<p>
+							يُستخدم الهاتف وكلمة المرور ويُوجّه العضو المسجّل إلى ملفه. تظهر حالة التوثيق والميلاد
+							والاشتراك وطلب حذف الحساب. يُضاف الرصيد والمكافآت عند إطلاق الولاء. يجب التحقق عبر
+							واتساب قبل ربط أي عضوية سابقة.
+						</p>
+						<code>/club · /club/profile · POST /club/logout</code>
+					</article>
+					<article>
+						<h3>إعادة تعيين كلمة المرور</h3>
+						<p>
+							تظهر تعليمات التواصل عبر واتساب. تنتهي صلاحية الرابط بعد 15 دقيقة. يُستهلك الرمز وتُحدّث
+							تجزئة كلمة المرور وتُلغى كل الجلسات في معاملة واحدة. لا يكفي الاسم والميلاد لإثبات
+							الملكية.
+						</p>
+						<code>/club/recovery · /club/reset</code>
+					</article>
+				</section>
+				<h2>03 / التنفيذ المشترك والإطلاق</h2>
+				<section>
+					<article>
+						<h3>الخادم والنماذج</h3>
+						<p>
+							تُضاف هوية الطلب إلى وسيط اللغة. تُستخدم خدمات قاعدة البيانات على الخادم وإجراءات
+							النماذج مع تحقق مترجم. تعمل النماذج دون جافاسكربت مع وضوح التركيز وإعلان الأخطاء. تبدأ
+							المسارات العربية بالبادئة الموضحة أدناه.
+						</p>
+						<code>/ar/admin/login · /ar/club/signup</code>
+					</article>
+					<article>
+						<h3>الحماية المقترحة</h3>
+						<p>
+							تُستخدم خوارزمية Argon2id لكلمات مرور من 15 إلى 128 محرفاً دون حذف المسافات. تُحدّ
+							المحاولات قبل التحقق وتُعاد أخطاء عامة دون كلمات المرور. تُفصل ملفات ارتباط الجلسات
+							وتُفحص مصادر الطلبات ويُمنع تخزين الردود الخاصة مؤقتاً.
+						</p>
+						<code>HttpOnly · SameSite=Lax · Secure · private, no-store</code>
+					</article>
+					<article>
+						<h3>اختبارات المعاينة</h3>
+						<p>
+							تُستخدم حسابات تجريبية في قاعدة معزولة. يُختبر الإعداد والتسجيل المتزامنان وتجاوز
+							الأدوار وتزوير الصلاحيات وتعطيل الحساب وإعادة استخدام الجلسة والرابط والطلبات من مصادر
+							أخرى. تُراجع اللغتان مع جافاسكربت وبدونها والسجلات وبيئة الاستضافة قبل الإطلاق.
+						</p>
+						<code>pnpm db:check · pnpm check · pnpm lint · pnpm build</code>
+					</article>
+				</section>
+				<footer>
+					<a href="auth-db.html#ar">قاعدة بيانات المصادقة</a><a href="#en" lang="en">English</a>
+				</footer>
+			</div>
+		</main>
+	</body>
+</html>

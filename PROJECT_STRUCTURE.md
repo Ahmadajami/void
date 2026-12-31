@@ -17,24 +17,33 @@ Read [AGENTS.md](AGENTS.md) before editing.
 - The hero server-renders its first [image](<src/routes/(app)/_home/art/>) and uses [Lazy](src/lib/components/app/Lazy.svelte) to load LightStreaks behind the hero content on WebGL 2 browsers when reduced motion is disabled. The [plasma sphere](src/lib/components/svelte-bits/CrystalizedBall.svelte) sits behind the carousel images. Keep both canvases outside the shadcn carousel so they persist across slides. Embla Autoplay advances every five seconds unless reduced motion is enabled or playback is paused. The hero ribbon loads [TextLoop](src/lib/components/svelte-bits/TextLoop.svelte) with localized labels and keeps a static ribbon before hydration and under reduced motion.
 - [Site settings](src/lib/site.ts) provide the public origin, site name, theme color and localized URLs for [SEO](src/lib/components/Seo.svelte) and the endpoints below. The server generates the manifest, sitemap and robots responses on each request. The sitemap includes only the resolved home and menu paths in both locales.
 
-| Source                                                           | URLs                                     |
-| ---------------------------------------------------------------- | ---------------------------------------- |
-| [Homepage](<src/routes/(app)/+page.svelte>)                      | `/` and `/ar`                            |
-| [Café menu](<src/routes/(app)/menu/+page.svelte>)                | `/menu` and `/ar/menu`                   |
-| [Admin login](<src/routes/(auth)/admin/login/+page.server.ts>)   | `/admin/login` and `/ar/admin/login`     |
-| [Club signup](<src/routes/(auth)/club/signup/+page.server.ts>)   | `/club/signup` and `/ar/club/signup`     |
-| [Club profile](<src/routes/(auth)/club/profile/+page.server.ts>) | `/club/profile` and `/ar/club/profile`   |
-| [Admin placeholder](<src/routes/(admin)/admin/+page.svelte>)     | `/admin` and `/ar/admin`                 |
-| [App manifest](src/routes/manifest.json/+server.ts)              | `/manifest.json` and `/ar/manifest.json` |
-| [Sitemap](src/routes/sitemap.xml/+server.ts)                     | `/sitemap.xml`                           |
-| [Robots](src/routes/robots.txt/+server.ts)                       | `/robots.txt`                            |
+| Source                                                           | URLs                                        |
+| ---------------------------------------------------------------- | ------------------------------------------- |
+| [Homepage](<src/routes/(app)/+page.svelte>)                      | `/` and `/ar`                               |
+| [Café menu](<src/routes/(app)/menu/+page.svelte>)                | `/menu` and `/ar/menu`                      |
+| [Admin login](<src/routes/(auth)/admin/login/+page.server.ts>)   | `/admin/login` and `/ar/admin/login`        |
+| [Club login](<src/routes/(auth)/club/+page.svelte>)              | `/club` and `/ar/club`                      |
+| [Club logout](<src/routes/(auth)/club/logout/+server.ts>)        | POST `/club/logout` and `/ar/club/logout`   |
+| [Staff logout](<src/routes/(auth)/admin/logout/+server.ts>)      | POST `/admin/logout` and `/ar/admin/logout` |
+| [Club signup](<src/routes/(auth)/club/signup/+page.server.ts>)   | `/club/signup` and `/ar/club/signup`        |
+| [Club profile](<src/routes/(auth)/club/profile/+page.server.ts>) | `/club/profile` and `/ar/club/profile`      |
+| [Admin placeholder](<src/routes/(admin)/admin/+page.svelte>)     | `/admin` and `/ar/admin`                    |
+| [App manifest](src/routes/manifest.json/+server.ts)              | `/manifest.json` and `/ar/manifest.json`    |
+| [Sitemap](src/routes/sitemap.xml/+server.ts)                     | `/sitemap.xml`                              |
+| [Robots](src/routes/robots.txt/+server.ts)                       | `/robots.txt`                               |
 
 Edit [English](messages/en.json) and [Arabic](messages/ar.json) together. Vite generates `src/lib/paraglide/` from [Inlang settings](project.inlang/settings.json). The adapter writes `.vercel/output/`. See [README.md](README.md) for setup.
 
+## Error handling
+
+The [Kit 3 server handler](src/lib/server/errors/handle.ts) translates thrown failures using the [auth mapping](src/lib/server/errors/auth.ts) and [sanitized incident reporter](src/lib/server/errors/report.ts). [Auth storage](src/lib/server/modules/auth/storage.ts) classifies database outages after rollback. [Client hooks](src/hooks.client.ts) handle navigation failures. The [root error page](src/routes/+error.svelte) and [static fallback](src/error.html) support English and Arabic. See the [architecture](docs/error-handling.md) and [rules](.agents/rules/error-handling.md).
+
 ## Authentication foundation
 
-The `(auth)` group currently contains only server loads and actions. Admin login accepts Manager and Admin credentials. Public signup always creates a Club user. Both use [localized form errors](<src/routes/(auth)/form.server.ts>), clear password fields on failure and redirect to the localized dashboard or member profile on success. Anonymous dashboard requests keep returning 401 until the login UI is available.
+[Efferd Auth Five](src/lib/components/efferd/auth/auth-five.svelte) wraps the Club and staff forms and Club profile. Its desktop panel lazily loads [WebThread](src/lib/components/svelte-bits/WebThread.svelte) with theme colors when motion is allowed. Route-local Superforms use [shared fields](<src/routes/(auth)/AuthField.svelte>) and [localized action failures](<src/routes/(auth)/form.server.ts>). Club sign-in and signup enhance a native telephone field with [PhoneInput](src/lib/components/ui/phone-input/index.ts) with Syria selected by default and normalize Arabic digits before formatting. Anonymous dashboard and profile document requests redirect to the corresponding login. Protected mutations still require a session. [POST logout](<src/routes/(auth)/logout.server.ts>) revokes only the current area's session before clearing its cookie.
 
 [Shared forms](src/lib/schemas/auth/auth.schema.ts) supply localized Zod contracts. [Authentication](src/lib/server/modules/auth/auth.bl.ts) owns signup, login, own-profile access and manual recovery. [Security](src/lib/server/modules/auth/security.ts) uses the Argon2id defaults and automatic salts from `@node-rs/argon2` on Node 24. Review the [password policy](docs/auth/backend/02-contracts.md) when upgrading the package. [Rate limits](src/lib/server/services/rate-limit.ts) use `sveltekit-rate-limiter` with PostgreSQL counters for IP and identity. The service reads the current SvelteKit request and stores the library’s default hashed keys without a rate-limit secret.
 
 The [server hook](src/hooks.server.ts) runs Paraglide before `handleAuth`. Authentication, navigation and Home ↔ menu transitions share [unlocalizedPath](src/lib/site.ts). The hook matches the first path segment against `admin` and `club`. For either area it reads the corresponding cookie, delegates role-aware validation to [sessions](src/lib/server/modules/session/session.bl.ts) and stores the result in `locals.auth`. Other paths skip session imports. Authorization requires a session outside the public auth pages. All Club and Admin responses are private and excluded from indexing. Keep [guards](src/lib/server/modules/auth/guards.ts) at protected boundaries. See the [route handoff](docs/auth/backend/HANDOFF.md) and [cutover requirements](docs/SCHEMA.md#coordinated-cutover). The previous Owner command and its tests are obsolete.
+
+[Session storage](src/lib/server/modules/session/session.crud.ts) enforces both inactivity and issuance-based limits using PostgreSQL time. Club access expires after 7 idle days or 30 total days. Manager and Admin access expires after 15 idle minutes or 12 total hours. Only authorized dashboard and own-profile document visits advance activity. The dashboard link and language switcher use full navigation. Hover preloads and client data requests leave deadlines unchanged. Cookies expire at the absolute deadline. Explicit reauthentication replaces the previous session atomically. The [sliding session migration](drizzle/20261231103143_sliding_sessions/migration.sql) adds activity tracking and revokes sessions on account changes. See [session rules](docs/auth/backend/03-sessions.md#sessions) for locking and revocation.

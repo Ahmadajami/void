@@ -1,8 +1,8 @@
+import { authStorage } from '../modules/auth/storage.js';
 import { RateLimiter, type Rate, type RateLimiterStore } from 'sveltekit-rate-limiter/server';
 import { getRequestEvent } from '$app/server';
-import { getDb } from '#lib/server/db/index.js';
 import { cleanExpired, countAttempt } from '../modules/auth/auth.crud.js';
-import { AuthError, Throttled, protectedOperation } from '../modules/auth/errors.js';
+import { AuthError, Throttled } from '../modules/auth/errors.js';
 
 const policies = {
 	clubLogin: { ip: 20, identity: 4, unit: '15m' },
@@ -17,9 +17,9 @@ export async function enforceRateLimit(
 ): Promise<void> {
 	if (!identity) throw new AuthError('unavailable');
 	const policy = policies[operation];
-	const retry = await protectedOperation(() => {
-		const event = getRequestEvent();
-		return getDb().transaction(async (tx) => {
+	const event = getRequestEvent();
+	const retry = await authStorage((db) => {
+		return db.transaction(async (tx) => {
 			let retry = 0;
 			// A plugin chain stops on denial. Check each budget so both writes commit.
 			for (const dimension of ['ip', 'identity'] as const) {

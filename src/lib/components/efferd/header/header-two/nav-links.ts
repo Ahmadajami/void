@@ -17,6 +17,7 @@ export function navLinks() {
 			label: m.home_menu,
 			current: path === '/menu'
 		},
+		{ href: resolve(localizedPath('/club', getLocale())), label: m.auth_club, current: false },
 		{ href: homeLink('#visit'), label: m.home_faq, current: false }
 	] as const;
 }

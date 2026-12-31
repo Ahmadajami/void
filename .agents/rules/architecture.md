@@ -12,7 +12,7 @@ globs:
 - Keep page-specific code near its route. Move shared behavior to `src/lib` when consumers need the same contract. Keep site origin and locale URL construction in `src/lib/site.ts`.
 - Keep VOID in one SvelteKit application. Group backend code by feature under `src/lib/server/modules/<feature>/`. Add files as responsibilities appear. Keep simple presentation-only loads local.
 - Keep server-only work in server entry points or `src/lib/server/`. Validate external input at the boundary. Enforce any required permissions on the server and return only public fields. Never log credentials or tokens.
-- Use native SvelteKit error and redirect handling. Avoid broad catches that swallow framework control flow. Translate user-visible failures and keep diagnostic details private.
+- Follow the [error handling rules](error-handling.md) for typed failures and SvelteKit control flow. Avoid broad catches that swallow framework control flow. Translate user-visible failures and keep diagnostic details private.
 - Keep request data out of module-level mutable state. Build-time output is public and shared across visitors.
 
 ## Loading route data

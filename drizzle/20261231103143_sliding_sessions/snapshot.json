@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "286b1f14-f800-43fc-b168-fe6f8450fa4e",
+  "prevIds": [
+    "8737f6c4-5c46-4dd4-ae9c-857cd35030e8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "last_activity_at"
+      ],
+      "writes": [
+        "s|col|public.sessions.last_activity_at",
+        "n|col|public.sessions.last_activity_at",
+        "e|col|public.sessions.last_activity_at"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "last_activity_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

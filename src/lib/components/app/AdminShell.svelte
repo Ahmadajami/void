@@ -16,6 +16,7 @@
 		{
 			label: m.admin_title(),
 			icon: LayoutDashboard,
+			reload: true,
 			href: resolve(localizedPath('/admin', getLocale())),
 			active: unlocalizedPath(page.url) === '/admin'
 		},
@@ -36,6 +37,7 @@
 			{#each links as link (link.href)}
 				<a
 					href={link.href}
+					data-sveltekit-reload={link.reload ? true : undefined}
 					onclick={close}
 					aria-label={link.label}
 					title={link.label}

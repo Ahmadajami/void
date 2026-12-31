@@ -7,7 +7,10 @@ declare global {
 	}
 
 	namespace App {
-		// interface Error {}
+		interface Error {
+			code?: 'internal' | 'unavailable';
+			incidentId?: string;
+		}
 		interface Locals {
 			auth: import('#lib/server/modules/session/session.bl.js').AuthContext | null;
 		}

@@ -18,6 +18,7 @@ This is a bilingual, server-rendered SvelteKit 3 site. Preserve English and Arab
 | Svelte, SvelteKit or tooling            | [Svelte and MCP](.agents/rules/svelte.md)              |
 | Imports, aliases or shared types        | [Imports](.agents/rules/imports.md)                    |
 | Module boundaries, data or endpoints    | [Architecture](.agents/rules/architecture.md)          |
+| Errors, failure responses or logging    | [Error handling](.agents/rules/error-handling.md)      |
 | Routes, links or shared layouts         | [Routing and layouts](.agents/rules/routing-layout.md) |
 | Components, shadcn or icons             | [Components](.agents/rules/components.md)              |
 | Forms, validation or field bindings     | [Superforms](.agents/rules/superforms.md)              |

@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { DbClient, Tx } from '#lib/server/db/index.js';
 import {
 	authRateLimits as limits,
@@ -49,7 +49,7 @@ export async function credential(
 	db: DbClient,
 	field: 'username' | 'phone',
 	value: string,
-	roles: UserRole[]
+	roles: readonly UserRole[]
 ) {
 	const [row] = await db
 		.select({ id: u.id, passwordHash: u.passwordHash, role: u.role })
@@ -57,14 +57,26 @@ export async function credential(
 		.where(and(eq(u[field], value), eq(u.isActive, true), inArray(u.role, roles)));
 	return row;
 }
-export async function lockActive(tx: Tx, id: string) {
+export async function lockCredential(tx: Tx, id: string) {
 	const [row] = await tx
-		.select({ ...identity, passwordHash: u.passwordHash, phoneVerifiedAt: u.phoneVerifiedAt })
+		.select({ ...identity, passwordHash: u.passwordHash })
 		.from(u)
 		.where(and(eq(u.id, id), eq(u.isActive, true)))
 		.for('update');
 	return row;
 }
+
+export async function lockVerifiedMember(tx: Tx, id: string) {
+	const [member] = await tx
+		.select({ id: u.id })
+		.from(u)
+		.where(
+			and(eq(u.id, id), eq(u.role, 'user'), eq(u.isActive, true), isNotNull(u.phoneVerifiedAt))
+		)
+		.for('update');
+	return member;
+}
+
 export async function profile(db: DbClient, id: string) {
 	const [row] = await db
 		.select({ id: u.id, name: u.name })

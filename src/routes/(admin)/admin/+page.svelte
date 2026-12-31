@@ -1,5 +1,9 @@
 <script lang="ts">
-	import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';
+	import { resolve } from '$app/paths';
+	import { localizedPath } from '#lib/site.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+
 	import { m } from '#lib/paraglide/messages.js';
 	import { siteName } from '#lib/site.js';
 </script>
@@ -14,4 +18,6 @@
 	{m.admin_unavailable()}
 </p>
 
-<PhoneInput country="SY"/>
+<form method="POST" action={resolve(localizedPath('/admin/logout', getLocale()))}>
+	<Button type="submit">{m.auth_logout()}</Button>
+</form>

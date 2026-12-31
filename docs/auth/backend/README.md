@@ -13,6 +13,8 @@ Provide reusable server operations for Club signup, Club and administrative logi
 | 03   | [Sessions and rate limits](03-sessions.md)             | 01                          | Session persistence and shared throttling                 |
 | 04   | [Signup, login and recovery](04-use-cases.md)          | 01–03                       | Transactional use cases and safe results                  |
 | 05   | [SvelteKit integration and handoff](05-integration.md) | 01–04                       | Request identity, guards, cookies and protected dashboard |
+| 06   | [Server hooks](06-server-hooks.md)                     | 05                          | Localized request handling and area authorization         |
+| 07   | [Sliding sessions](07-sliding-sessions.md)             | 06                          | Idle deadlines, absolute limits and session replacement   |
 
 For a fresh agent assigned one step, read the shared rules below, verify its prerequisites in source and follow the linked brief. If a prerequisite is missing, report the missing export or migration precisely. Do not invent a parallel implementation or temporary data. Coordinate shared files such as the project map and package manifest before simultaneous edits.
 
@@ -20,7 +22,7 @@ For a fresh agent assigned one step, read the shared rules below, verify its pre
 
 1. Run `git status --short`. Read [AGENTS.md](../../../AGENTS.md), the [project map](../../../PROJECT_STRUCTURE.md), [architecture](../../../.agents/rules/architecture.md), [imports](../../../.agents/rules/imports.md) and all task-specific rules. Use the installed SvelteKit 3 API, Svelte MCP for Svelte work, and VOID's `#lib` imports.
 2. Run `graphify query "authentication sessions operator access"` in VOID. For the reference project, run `(cd /home/xxskullxx/Documents/new-abq && graphify query "loginUser createSession validateSession authorize")`. Use RTK to read the relevant source below. Treat that checkout as read-only.
-3. Under the reference project's `src/`, inspect `lib/server/models/{auth,session}/` for BL/CRUD separation, `lib/server/security.ts` for token handling, `lib/server/services/rate-limit.ts` for independent budgets, and `hooks.server.ts` plus `routes/(app)/(auth)/login/+page.server.ts` for request flow. Adapt patterns to VOID. Exclude facility memberships, invitations, Redis, analytics, phone numbers in URLs, credential logging and sliding expiry.
+3. Under the reference project's `src/`, inspect `lib/server/models/{auth,session}/` for BL/CRUD separation, `lib/server/security.ts` for token handling, `lib/server/services/rate-limit.ts` for independent budgets, and `hooks.server.ts` plus `routes/(app)/(auth)/login/+page.server.ts` for request flow. Exclude facility memberships, invitations, Redis, analytics, phone numbers in URLs and credential logging. Follow [VOID's session policy](03-sessions.md#sessions) for inactivity and absolute deadlines.
 
 ## Decisions that apply to every step
 

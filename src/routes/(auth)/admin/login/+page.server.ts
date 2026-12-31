@@ -10,16 +10,19 @@ import { authFailure } from '../../form.server.js';
 import { sessionCookies, sessionCookieOptions } from '#lib/server/modules/session/session.bl.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
-	if (locals.auth) redirect(303, resolve(localizedPath('/admin', getLocale())));
+export const load: PageServerLoad = async ({ locals, request }) => {
+	// A failed native reauthentication POST reruns this load with the original session.
+	if (locals.auth && request.method === 'GET') {
+		redirect(303, resolve(localizedPath('/admin', getLocale())));
+	}
 	const form = await superValidate(zod4(adminLoginSchema()));
 	return { form };
 };
 
 export const actions = {
-	default: async ({ request, locals, cookies, setHeaders }) => {
+	default: async (event) => {
+		const { request, locals, cookies } = event;
 		const dashboard = resolve(localizedPath('/admin', getLocale()));
-		if (locals.auth) redirect(303, dashboard);
 
 		const form = await superValidate(request, zod4(adminLoginSchema()));
 		const credentials = form.data;
@@ -28,9 +31,9 @@ export const actions = {
 
 		let session;
 		try {
-			session = await loginAdmin(credentials);
+			session = await loginAdmin(credentials, locals.auth);
 		} catch (error) {
-			return authFailure(error, form, setHeaders);
+			return authFailure(error, form, event, 'invalid_credentials');
 		}
 
 		cookies.set(sessionCookies.admin, session.token, {

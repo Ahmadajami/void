@@ -91,6 +91,7 @@ export const sessions = pgTable(
 		tokenHash: text('token_hash').notNull().unique(),
 		createdAt: instant('created_at').defaultNow().notNull(),
 		expiresAt: instant('expires_at').notNull(),
+		lastActivityAt: instant('last_activity_at'),
 		revokedAt: instant('revoked_at')
 	},
 	(t) => [

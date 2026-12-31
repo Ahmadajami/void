@@ -1,8 +1,11 @@
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
-import { getTextDirection } from '#lib/paraglide/runtime.js';
+import { resolve as resolvePath } from '$app/paths';
+import { getLocale, getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
-import { unlocalizedPath } from '#lib/site.js';
+import { localizedPath, unlocalizedPath } from '#lib/site.js';
 import { m } from '#lib/paraglide/messages.js';
+import { serverFailure } from '#lib/server/errors/handle.js';
+export { handleError } from '#lib/server/errors/handle.js';
 
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
@@ -45,8 +48,9 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	if (token !== undefined) {
 		try {
 			locals.auth = await resolveSession(token, area);
-		} catch {
-			return new Response(m.auth_unavailable(), { status: 503, headers: privateHeaders });
+		} catch (cause) {
+			const { status, message } = serverFailure(event, cause, 'lookup');
+			return new Response(message, { status, headers: privateHeaders });
 		}
 	}
 
@@ -58,6 +62,19 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 				'set-cookie',
 				cookies.serialize(name, '', { ...sessionCookieOptions, maxAge: 0 })
 			);
+		}
+		if (
+			event.request.method === 'GET' &&
+			!event.isDataRequest &&
+			!event.isSubRequest &&
+			!event.isRemoteRequest &&
+			(path === '/admin' || path === '/club/profile')
+		) {
+			headers.set(
+				'location',
+				resolvePath(localizedPath(area === 'admin' ? '/admin/login' : '/club', getLocale()))
+			);
+			return new Response(null, { status: 303, headers });
 		}
 		return new Response(m.auth_required(), { status: 401, headers });
 	}

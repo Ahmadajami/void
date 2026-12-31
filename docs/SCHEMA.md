@@ -26,7 +26,7 @@ Publish a complete price book atomically. Keep fixed SYP entries unchanged. Stor
 
 The [auth schema](../src/lib/server/db/schema/auth.ts) implements one role per user. `users` holds name, password hash, activation, creation and update times, unique nullable username and phone, and optional phone verification time. Users sign in with a Syrian E.164 phone. Managers and Admins use canonical usernames. Only Admins issue recovery links for verified Users.
 
-- `sessions` references a user and stores a unique digest, creation, expiry and revocation times.
+- `sessions` references a user and stores a unique digest, creation, absolute expiry, nullable last activity and revocation times.
 - `password_reset_tokens` references member and issuer and stores a unique digest, creation, expiry and use times.
 - `audit_logs` records actor, action, resource type and text ID, optional reason and creation time.
 - `auth_rate_limits` counts attempts by scope, library-generated key and fixed window start, with indexed expiry. The `key_digest` column holds the full `sveltekit-rate-limiter` key, including its plugin index and SHA-256 digest.
@@ -37,7 +37,11 @@ Keep the applied [operator migration](../drizzle/20261227154132_operator_access/
 
 Before any approved cutover, pause writes, take a backup and verify restoration. Review every legacy ID. The original schema has no names. For populated databases separately stage actual reviewed names in nullable `accounts.name text` before conversion. Review operator profiles and canonical collisions. Validate phones against the shared parser and stage unambiguous digits with 0, +963 or 00963 prefix. The migration uses the Syrian numbering patterns from libphonenumber-js 1.13.19. Resolve missing or ambiguous data before retrying. Staff and grants block conversion pending separate owner-approved disposition and preservation of grant history.
 
-Run the conversion as one transaction with exclusive locks in a coordinated server release. Owners become Admins, members become Users, phone verification stays unset and legacy sessions are revoked. Verify the new server before reopening traffic. On failed cutover restore the checkpoint and compatible old server together.
+Run the conversion as one transaction with exclusive locks in a coordinated server release. Owners become Admins, members become Users, phone verification stays unset and legacy sessions are revoked. Verify the new server before reopening traffic. Apply the [sliding session migration](../drizzle/20261231103143_sliding_sessions/migration.sql) after role conversion and before serving the new validator. Drain all old instances before resuming traffic. They ignore idle expiry.
+
+The nullable `last_activity_at` has no backfill. Existing rows use creation time and may immediately require sign-in. The migration also adds a trigger that revokes outstanding sessions in the same transaction on password hash changes, role changes or disablement. Drizzle's snapshot represents the column only. Verify the SQL trigger `revoke_sessions_on_account_change` on `public.users` before reopening traffic, including after a restore or schema rebuild.
+
+On rollback retain the idle check or revoke all outstanding sessions while traffic is paused before restoring a fixed-only validator. If restoring a backup, revoke those sessions after restoration and before reopening traffic. Keep the server compatible with the restored schema.
 
 ## Orders and rewards
 

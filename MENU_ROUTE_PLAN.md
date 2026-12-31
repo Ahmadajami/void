@@ -34,6 +34,9 @@ The live route displays the existing café categories only. Keep sample prices, 
 
 ## 5. Acceptance checks
 
+- [ ] Compare `pnpm dev` with `pnpm build` followed by `pnpm preview` at both menu URLs. Verify stable sorting, fixed and starting prices, sizes, flavors, mixes and extras in development. Confirm query parameters cannot expose samples in production.
+- [ ] Check #coffee, #snacks and #shisha below the header. Review sticky horizontal navigation, active category and All, Coffee, Cold drinks, Food, Snacks and Shisha. Search across languages, clear results and verify localized empty states. Check keyboard dismissal and accessible names. Review the current inline links and mobile dialog against the original sticky navigation and mobile sheet proposal.
+
 - [ ] Test both locales by direct load, homepage navigation, Back and language switch. Check keyboard focus, RTL, reduced motion, light and dark themes, JavaScript-disabled forms and mobile scrolling.
 - [ ] Exercise a valid QR, invalid QR, manual location, two differently configured drinks, removing the final item, stale pricing, sold-out items, offline retry and reopening the same draft. Verify opening WhatsApp never marks an order confirmed.
 - [ ] Run Svelte MCP checks on changed components, `pnpm check`, `pnpm lint` and `pnpm build`. Inspect rendered HTML and sitemap in preview. Update the [project map](PROJECT_STRUCTURE.md) and run `graphify update .` after the structural changes.

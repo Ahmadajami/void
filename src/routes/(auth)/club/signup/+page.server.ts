@@ -17,7 +17,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, locals, cookies, setHeaders }) => {
+	default: async (event) => {
+		const { request, locals, cookies } = event;
 		const profile = resolve(localizedPath('/club/profile', getLocale()));
 		if (locals.auth) redirect(303, profile);
 
@@ -30,7 +31,7 @@ export const actions = {
 		try {
 			session = await registerUser(signup);
 		} catch (error) {
-			return authFailure(error, form, setHeaders);
+			return authFailure(error, form, event, 'registration_rejected');
 		}
 
 		cookies.set(sessionCookies.club, session.token, {

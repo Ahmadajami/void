@@ -10,7 +10,7 @@ globs:
 # Routes and layout boundaries
 
 - Keep document setup, global CSS and ModeWatcher in the root layout. Keep the skip link in the root. Each route group supplies one main landmark with `id="main"` and `tabindex="-1"`. Keep the marketing header and Lenis in `(app)`.
-- Use `page.route.id` from `$app/state` for current-route checks. Route groups can change IDs without changing URLs. Review header and layout conditions after moving routes.
+- Compare `unlocalizedPath(page.url)` from `#lib/site.js` with public paths such as `/` or `/menu`. Use the same helper on navigation URLs and `event.url`. Layout groups can appear in route IDs and must stay out of URL checks.
 - For internal navigation follow `resolve(localizedPath('/', getLocale()))`. Keep external, phone and fragment links intact. Use `absoluteUrl` for production metadata.
 - Preserve `reroute` in `src/hooks.ts` and middleware in `src/hooks.server.ts`. Pass the localized request on a copy of the event. Keep the language switcher on the equivalent page with `data-sveltekit-reload`.
 

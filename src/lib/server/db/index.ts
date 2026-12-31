@@ -20,4 +20,7 @@ export type DbClient = Db | Tx;
 
 // Keep a single pool across Vite module reloads in development.
 const runtime = globalThis as typeof globalThis & { voidDb?: Db };
-export const db = dev ? (runtime.voidDb ??= createDb()) : createDb();
+let productionDb: Db | undefined;
+export function getDb(): Db {
+	return dev ? (runtime.voidDb ??= createDb()) : (productionDb ??= createDb());
+}

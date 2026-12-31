@@ -22,9 +22,9 @@ function entriesFor(path: string) {
 export const GET: RequestHandler = () => {
 	// Parameterized routes need concrete entries from their data source.
 	const entries = routes
-		.filter((route) => route.page && route.id.split('/')[1] === '(app)')
-		.filter(({ id }) => !id.includes('['))
+		.filter(({ page, id }) => page && !id.includes('['))
 		.map(({ id }) => new URL(resolve(id), origin).pathname)
+		.filter((path) => path === '/' || path === '/menu')
 		.flatMap(entriesFor)
 		.join('\n');
 	return new Response(

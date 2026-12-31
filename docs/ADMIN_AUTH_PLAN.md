@@ -1,5 +1,7 @@
 # Admin authentication plan
 
+> Superseded for role policy and implementation. See the [three-role backend handoff](auth/backend/HANDOFF.md). The original plan below is historical.
+
 ## Starting point
 
 The [initial migration](../drizzle/20261227154132_operator_access/migration.sql) is applied to Neon. It created the five [access tables](../src/lib/server/db/schema/auth.ts). No Owner has been created. The [admin shell](../src/lib/components/app/AdminShell.svelte) currently displays a public placeholder. Keep private data and operations out of that placeholder until server authorization is in place.
@@ -17,7 +19,7 @@ Use one route tree for English and Arabic. This plan separates sign-in from the 
 | `/admin/logout` | `/ar/admin/logout` | Accept POST only, revoke the session and redirect to localized sign-in.                         |
 | `/admin/staff`  | `/ar/admin/staff`  | Restrict staff administration to the Owner.                                                     |
 
-Keep `noindex,nofollow` in the outer admin layout and exclude all admin routes from the sitemap. Move the shell and dashboard into an internal `(protected)` route group without changing their URLs. Update route ID checks in the shell. Give login its own main landmark and skip target. Keep private responses `private, no-store`.
+Keep `noindex,nofollow` in the outer admin layout and exclude all admin routes from the sitemap. Move the shell and dashboard into an internal `(protected)` route group without changing their URLs. Keep shell navigation based on the unlocalized URL path. Give login its own main landmark and skip target. Keep private responses `private, no-store`.
 
 ## Implementation sequence
 
@@ -31,7 +33,7 @@ Keep `noindex,nofollow` in the outer admin layout and exclude all admin routes f
 
 - In `session.ts`, generate a random opaque token and store only its digest. Use an HTTP-only, SameSite=Lax cookie with path `/` and Secure on HTTPS. Start with a proposed 12-hour absolute lifetime. Align cookie and database expiry.
 - Resolve the session, active account, operator profile and current grants together. Reject expired or revoked sessions, disabled accounts and member identities. Clear invalid cookies. Revoke sessions on logout, account disablement and password reset.
-- Type the request identity in `src/app.d.ts`. Extend the [server hook](../src/hooks.server.ts) inside the existing Paraglide flow. Preserve the localized request and HTML direction. Match admin route IDs, explicitly allow sign-in, and avoid database reads on anonymous public pages.
+- Type the request identity in `src/app.d.ts`. Extend the [server hook](../src/hooks.server.ts) inside the existing Paraglide flow. Preserve the localized request and HTML direction. Match the admin URL segment after locale removal, explicitly allow sign-in, and avoid database reads on anonymous public pages.
 - Implement `requireOperator`, `requireOwner` and `requirePermission` using the [permission enum](../src/lib/server/db/schema/auth.ts). Check every protected load, action and endpoint independently. Redirect anonymous page requests to login, reject unauthenticated mutations with 401 and deny insufficient privileges with 403. Fail closed on database errors.
 
 ### 3. Sign-in and logout

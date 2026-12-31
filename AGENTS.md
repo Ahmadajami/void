@@ -29,6 +29,10 @@ This is a bilingual, server-rendered SvelteKit 3 site. Preserve English and Arab
 | GSAP, transitions or motion             | [Animation](.agents/rules/animation.md)                |
 | Assets, dependency or loading changes   | [Performance](.agents/rules/performance.md)            |
 
+## Tests and setup
+
+- Ask before creating tests, test dependencies, seeds, mock datasets, bootstrap commands or database initialization scripts. A recommendation alone does not authorize implementation. Existing quality checks and schema migration generation remain available.
+
 ## Finish the change
 
 - Run focused checks from the applicable rules. Use `pnpm check` for TypeScript and Svelte, `pnpm lint` for formatting and ESLint, and `pnpm build` for production behavior. For documentation alone, check links and run `pnpm exec prettier --check` on changed Markdown.

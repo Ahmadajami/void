@@ -1,0 +1,1635 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8737f6c4-5c46-4dd4-ae9c-857cd35030e8",
+  "prevIds": [
+    "bb158f02-c35e-4a7b-9620-64f3872bca06"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "user_role"
+      ],
+      "writes": [
+        "s|enum|public.user_role",
+        "n|enum|public.user_role",
+        "e|enum|public.user_role",
+        "n|type|public.user_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "auth_rate_limits"
+      ],
+      "writes": [
+        "s|tbl|public.auth_rate_limits",
+        "n|tbl|public.auth_rate_limits",
+        "e|tbl|public.auth_rate_limits",
+        "n|rel|public.auth_rate_limits",
+        "n|type|public.auth_rate_limits",
+        "n|rel|public.auth_rate_limits_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "password_reset_tokens"
+      ],
+      "writes": [
+        "s|tbl|public.password_reset_tokens",
+        "n|tbl|public.password_reset_tokens",
+        "e|tbl|public.password_reset_tokens",
+        "n|rel|public.password_reset_tokens",
+        "n|type|public.password_reset_tokens",
+        "n|rel|public.password_reset_tokens_pkey",
+        "n|rel|public.password_reset_tokens_token_hash_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_entries"
+      ],
+      "writes": [
+        "s|tbl|public.audit_entries",
+        "n|tbl|public.audit_entries",
+        "n|rel|public.audit_entries",
+        "n|type|public.audit_entries",
+        "s|tbl|public.audit_logs",
+        "n|tbl|public.audit_logs",
+        "n|rel|public.audit_logs",
+        "n|type|public.audit_logs"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "accounts"
+      ],
+      "writes": [
+        "s|tbl|public.accounts",
+        "n|tbl|public.accounts",
+        "n|rel|public.accounts",
+        "n|type|public.accounts",
+        "s|tbl|public.users",
+        "n|tbl|public.users",
+        "n|rel|public.users",
+        "n|type|public.users"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.audit_logs.audit_entries_operator_id_operators_account_id_fkey",
+        "n|fk|public.audit_logs.audit_entries_operator_id_operators_account_id_fkey",
+        "e|fk|public.audit_logs.audit_entries_operator_id_operators_account_id_fkey",
+        "n|con|public.audit_logs.audit_entries_operator_id_operators_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public",
+        "e|col|public.audit_logs.actor_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grants"
+      ],
+      "writes": [
+        "s|fk|public.grants.grants_operator_id_operators_account_id_fkey",
+        "n|fk|public.grants.grants_operator_id_operators_account_id_fkey",
+        "e|fk|public.grants.grants_operator_id_operators_account_id_fkey",
+        "n|con|public.grants.grants_operator_id_operators_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grants",
+        "n|sch|public",
+        "e|col|public.grants.operator_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grants"
+      ],
+      "writes": [
+        "s|fk|public.grants.grants_granted_by_operators_account_id_fkey",
+        "n|fk|public.grants.grants_granted_by_operators_account_id_fkey",
+        "e|fk|public.grants.grants_granted_by_operators_account_id_fkey",
+        "n|con|public.grants.grants_granted_by_operators_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grants",
+        "n|sch|public",
+        "e|col|public.grants.granted_by"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grants"
+      ],
+      "writes": [
+        "s|tbl|public.grants",
+        "n|tbl|public.grants",
+        "e|tbl|public.grants",
+        "n|rel|public.grants",
+        "n|type|public.grants"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "operators"
+      ],
+      "writes": [
+        "s|tbl|public.operators",
+        "n|tbl|public.operators",
+        "e|tbl|public.operators",
+        "n|rel|public.operators",
+        "n|type|public.operators"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_logs",
+        "operator_id"
+      ],
+      "writes": [
+        "s|col|public.audit_logs.operator_id",
+        "n|col|public.audit_logs.operator_id",
+        "s|col|public.audit_logs.actor_id",
+        "n|col|public.audit_logs.actor_id"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "account_id"
+      ],
+      "writes": [
+        "s|col|public.sessions.account_id",
+        "n|col|public.sessions.account_id",
+        "s|col|public.sessions.user_id",
+        "n|col|public.sessions.user_id"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "token_digest"
+      ],
+      "writes": [
+        "s|col|public.sessions.token_digest",
+        "n|col|public.sessions.token_digest",
+        "s|col|public.sessions.token_hash",
+        "n|col|public.sessions.token_hash"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "active"
+      ],
+      "writes": [
+        "s|col|public.users.active",
+        "n|col|public.users.active",
+        "s|col|public.users.is_active",
+        "n|col|public.users.is_active"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.accounts_id_kind_unique",
+        "n|uq|public.users.accounts_id_kind_unique",
+        "e|uq|public.users.accounts_id_kind_unique",
+        "n|con|public.users.accounts_id_kind_unique",
+        "n|rel|public.accounts_id_kind_unique"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.id",
+        "e|col|public.users.kind"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.users.id.kind"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.accounts_login_key",
+        "n|uq|public.users.accounts_login_key",
+        "e|uq|public.users.accounts_login_key",
+        "n|con|public.users.accounts_login_key",
+        "n|rel|public.accounts_login_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.login"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.users.login"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.login_nonempty",
+        "n|ck|public.users.login_nonempty",
+        "e|ck|public.users.login_nonempty",
+        "n|con|public.users.login_nonempty"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.login"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_logs",
+        "audit_operator_time_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_operator_time_idx",
+        "n|idx|public.audit_operator_time_idx",
+        "n|rel|public.audit_operator_time_idx",
+        "s|idx|public.audit_actor_time_idx",
+        "n|idx|public.audit_actor_time_idx",
+        "n|rel|public.audit_actor_time_idx"
+      ],
+      "reads": [
+        "e|tbl|public.audit_logs",
+        "n|sch|public",
+        "e|col|public.audit_logs.actor_id",
+        "e|col|public.audit_logs.created_at"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sessions",
+        "sessions_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.sessions_account_idx",
+        "n|idx|public.sessions_account_idx",
+        "n|rel|public.sessions_account_idx",
+        "s|idx|public.sessions_user_idx",
+        "n|idx|public.sessions_user_idx",
+        "n|rel|public.sessions_user_idx"
+      ],
+      "reads": [
+        "e|tbl|public.sessions",
+        "n|sch|public",
+        "e|col|public.sessions.user_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.users.name",
+        "n|col|public.users.name",
+        "e|col|public.users.name"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "username"
+      ],
+      "writes": [
+        "s|col|public.users.username",
+        "n|col|public.users.username",
+        "e|col|public.users.username"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "phone"
+      ],
+      "writes": [
+        "s|col|public.users.phone",
+        "n|col|public.users.phone",
+        "e|col|public.users.phone"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.users.role",
+        "n|col|public.users.role",
+        "e|col|public.users.role"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|enum|public.user_role"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "phone_verified_at"
+      ],
+      "writes": [
+        "s|col|public.users.phone_verified_at",
+        "n|col|public.users.phone_verified_at",
+        "e|col|public.users.phone_verified_at"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.users.updated_at",
+        "n|col|public.users.updated_at",
+        "e|col|public.users.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "login"
+      ],
+      "writes": [
+        "s|col|public.users.login",
+        "n|col|public.users.login",
+        "e|col|public.users.login"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "kind"
+      ],
+      "writes": [
+        "s|col|public.users.kind",
+        "n|col|public.users.kind",
+        "e|col|public.users.kind"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_username_key",
+        "n|uq|public.users.users_username_key",
+        "e|uq|public.users.users_username_key",
+        "n|con|public.users.users_username_key",
+        "n|rel|public.users_username_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.username"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_phone_key",
+        "n|uq|public.users.users_phone_key",
+        "e|uq|public.users.users_phone_key",
+        "n|con|public.users.users_phone_key",
+        "n|rel|public.users_phone_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.phone"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth_rate_limits",
+        "rate_expiry_idx"
+      ],
+      "writes": [
+        "s|idx|public.rate_expiry_idx",
+        "n|idx|public.rate_expiry_idx",
+        "e|idx|public.rate_expiry_idx",
+        "n|rel|public.rate_expiry_idx"
+      ],
+      "reads": [
+        "n|tbl|public.auth_rate_limits",
+        "n|sch|public",
+        "n|col|public.auth_rate_limits.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "password_reset_tokens",
+        "reset_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.reset_user_idx",
+        "n|idx|public.reset_user_idx",
+        "e|idx|public.reset_user_idx",
+        "n|rel|public.reset_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "password_reset_tokens",
+        "reset_issuer_idx"
+      ],
+      "writes": [
+        "s|idx|public.reset_issuer_idx",
+        "n|idx|public.reset_issuer_idx",
+        "e|idx|public.reset_issuer_idx",
+        "n|rel|public.reset_issuer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.issued_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "password_reset_tokens",
+        "reset_expiry_idx"
+      ],
+      "writes": [
+        "s|idx|public.reset_expiry_idx",
+        "n|idx|public.reset_expiry_idx",
+        "e|idx|public.reset_expiry_idx",
+        "n|rel|public.reset_expiry_idx"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.audit_logs.audit_logs_actor_id_users_id_fkey",
+        "n|fk|public.audit_logs.audit_logs_actor_id_users_id_fkey",
+        "e|fk|public.audit_logs.audit_logs_actor_id_users_id_fkey",
+        "n|con|public.audit_logs.audit_logs_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.audit_logs.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "password_reset_tokens"
+      ],
+      "writes": [
+        "s|fk|public.password_reset_tokens.password_reset_tokens_user_id_users_id_fkey",
+        "n|fk|public.password_reset_tokens.password_reset_tokens_user_id_users_id_fkey",
+        "e|fk|public.password_reset_tokens.password_reset_tokens_user_id_users_id_fkey",
+        "n|con|public.password_reset_tokens.password_reset_tokens_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "password_reset_tokens"
+      ],
+      "writes": [
+        "s|fk|public.password_reset_tokens.password_reset_tokens_issued_by_users_id_fkey",
+        "n|fk|public.password_reset_tokens.password_reset_tokens_issued_by_users_id_fkey",
+        "e|fk|public.password_reset_tokens.password_reset_tokens_issued_by_users_id_fkey",
+        "n|con|public.password_reset_tokens.password_reset_tokens_issued_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.issued_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.name_required",
+        "n|ck|public.users.name_required",
+        "e|ck|public.users.name_required",
+        "n|con|public.users.name_required"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.name"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.username_format",
+        "n|ck|public.users.username_format",
+        "e|ck|public.users.username_format",
+        "n|con|public.users.username_format"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.username"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.phone_format",
+        "n|ck|public.users.phone_format",
+        "e|ck|public.users.phone_format",
+        "n|con|public.users.phone_format"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.phone"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.role_identity",
+        "n|ck|public.users.role_identity",
+        "e|ck|public.users.role_identity",
+        "n|con|public.users.role_identity"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.role",
+        "n|col|public.users.phone",
+        "n|col|public.users.username"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.verified_phone_present",
+        "n|ck|public.users.verified_phone_present",
+        "e|ck|public.users.verified_phone_present",
+        "n|con|public.users.verified_phone_present"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.phone_verified_at",
+        "n|col|public.users.phone"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "account_kind"
+      ],
+      "writes": [
+        "s|enum|public.account_kind",
+        "n|enum|public.account_kind",
+        "e|enum|public.account_kind",
+        "n|type|public.account_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "operator_role"
+      ],
+      "writes": [
+        "s|enum|public.operator_role",
+        "n|enum|public.operator_role",
+        "e|enum|public.operator_role",
+        "n|type|public.operator_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "permission"
+      ],
+      "writes": [
+        "s|enum|public.permission",
+        "n|enum|public.permission",
+        "e|enum|public.permission",
+        "n|type|public.permission"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"audit_entries\"]",
+      "set": {
+        "name": "audit_logs"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"accounts\"]",
+      "set": {
+        "name": "users"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"audit_logs\",\"operator_id\"]",
+      "set": {
+        "name": "actor_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"sessions\",\"account_id\"]",
+      "set": {
+        "name": "user_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"sessions\",\"token_digest\"]",
+      "set": {
+        "name": "token_hash"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"users\",\"active\"]",
+      "set": {
+        "name": "is_active"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"audit_operator_time_idx\"]",
+      "set": {
+        "name": "audit_actor_time_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"sessions_account_idx\"]",
+      "set": {
+        "name": "sessions_user_idx"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "auth_rate_limits",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "password_reset_tokens",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_role",
+        "values": [
+          "user",
+          "manager",
+          "admin"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "key_digest",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "window_start",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "issued_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "username",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "role",
+        "type": "user_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'user'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "phone_verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "rate_expiry_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "reset_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "reset_issuer_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issued_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "reset_expiry_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_logs",
+        "name": "audit_logs_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "password_reset_tokens_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "password_reset_tokens_issued_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "issued_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auth_rate_limits",
+        "name": "auth_rate_limits_pkey",
+        "columns": [
+          "scope",
+          "key_digest",
+          "window_start"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "password_reset_tokens_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "password_reset_tokens_token_hash_key",
+        "nameExplicit": false,
+        "columns": [
+          "token_hash"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_username_key",
+        "nameExplicit": false,
+        "columns": [
+          "username"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_phone_key",
+        "nameExplicit": false,
+        "columns": [
+          "phone"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "name": "reset_positive_lifetime",
+        "value": "\"expires_at\" > \"created_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "name_required",
+        "value": "\"name\" ~ '[^[:space:]]'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "username_format",
+        "value": "\"username\" COLLATE \"C\" ~ '^[a-z][a-z0-9._-]{2,63}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "phone_format",
+        "value": "\"phone\" ~ '^[+]963[1-9][0-9]{7,8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "role_identity",
+        "value": "case when \"role\"='user' then \"phone\" is not null else \"username\" is not null end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "verified_phone_present",
+        "value": "\"phone_verified_at\" is null or \"phone\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"grants\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"operators\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"account_kind\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"operator_role\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"permission\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"login\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"kind\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"grants\",\"operator_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"grants\",\"permission\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"grants\",\"granted_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"grants\",\"granted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"operators\",\"account_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"operators\",\"kind\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"operators\",\"role\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"grants_granted_by_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"audit_logs\",\"audit_entries_operator_id_operators_account_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"grants\",\"grants_operator_id_operators_account_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"grants\",\"grants_granted_by_operators_account_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"operators\",\"operators_account_id_kind_accounts_id_kind_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"grants\",\"grants_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"operators\",\"operators_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"users\",\"accounts_id_kind_unique\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"users\",\"accounts_login_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"users\",\"login_nonempty\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"operators\",\"operator_kind_only\"]"
+    }
+  ]
+}

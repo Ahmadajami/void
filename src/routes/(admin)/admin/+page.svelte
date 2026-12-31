@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { siteName } from '#lib/site.js';
 </script>
@@ -12,3 +13,5 @@
 <p class="mt-4 text-muted-foreground">
 	{m.admin_unavailable()}
 </p>
+
+<PhoneInput country="SY"/>

@@ -15,7 +15,7 @@ Apply these rules when adding or editing forms. Follow the [component rules](com
 ## Form ownership and validation
 
 - Give each form a dedicated component. Keep page-specific forms beside their route. Create one Superforms instance per form. Give simultaneous instances of the same schema distinct IDs. For dialogs, let the caller own the instance and pass it as a typed prop.
-- Define each schema once in `src/lib/schemas/*.schema.ts` and export its type. Use a schema factory for localized messages. Resolve Paraglide messages in the active locale and follow the [localization rules](localization.md).
+- Define each schema once in `src/lib/schemas/**/*.schema.ts` and export its type. Use a schema factory for localized messages. Resolve Paraglide messages in the active locale and follow the [localization rules](localization.md).
 - Use `zod4Client(schema)` from `sveltekit-superforms/adapters` for client validation. Validate each step of multi-step forms before advancing. For server submissions, validate again with `superValidate` and `zod4(schema)` before using the data.
 - Choose explicit, type-safe initial values for unions, selections and repeated rows. Model empty inputs explicitly or use Superforms proxies. Avoid casts that disguise invalid defaults. Attach cross-field errors to the relevant controls.
 - Use the instance's `use:enhance` and submission stores. Handle results through `onUpdated` and `onError`. Avoid mirroring form state or triggering feedback with `$effect`. Clear stale success messages and drafts when input changes.

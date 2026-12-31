@@ -8,7 +8,9 @@ declare global {
 
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			auth: import('#lib/server/modules/session/session.bl.js').AuthContext | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

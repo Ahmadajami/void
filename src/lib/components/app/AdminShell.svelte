@@ -9,7 +9,7 @@
 	import SiteControls from './SiteControls.svelte';
 	import { getLocale, getTextDirection } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localizedPath, siteName } from '#lib/site.js';
+	import { localizedPath, siteName, unlocalizedPath } from '#lib/site.js';
 
 	let { children }: { children: Snippet } = $props();
 	const links = $derived([
@@ -17,7 +17,7 @@
 			label: m.admin_title(),
 			icon: LayoutDashboard,
 			href: resolve(localizedPath('/admin', getLocale())),
-			active: page.route.id === '/(admin)/admin'
+			active: unlocalizedPath(page.url) === '/admin'
 		},
 		{ label: siteName, icon: House, href: resolve(localizedPath('/', getLocale())), active: false },
 		{

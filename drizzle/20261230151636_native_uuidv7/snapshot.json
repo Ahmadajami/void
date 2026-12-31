@@ -1,0 +1,88 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "bb158f02-c35e-4a7b-9620-64f3872bca06",
+  "prevIds": [
+    "b1b330c3-e063-42b5-a48c-44fa7c3d3050"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "accounts",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.accounts.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.accounts",
+        "n|sch|public",
+        "n|col|public.accounts.id"
+      ],
+      "sqlHash": "ae1bd582ff14d6ea"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_entries",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.audit_entries.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.audit_entries",
+        "n|sch|public",
+        "n|col|public.audit_entries.id"
+      ],
+      "sqlHash": "dcc7fdea75104887"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.sessions.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|col|public.sessions.id"
+      ],
+      "sqlHash": "b42fa8dd15620509"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"accounts\",\"id\"]",
+      "set": {
+        "default": "uuidv7()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"audit_entries\",\"id\"]",
+      "set": {
+        "default": "uuidv7()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"sessions\",\"id\"]",
+      "set": {
+        "default": "uuidv7()"
+      }
+    }
+  ]
+}

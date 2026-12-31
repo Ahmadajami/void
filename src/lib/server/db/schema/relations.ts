@@ -1,39 +1,26 @@
 import { defineRelations } from 'drizzle-orm';
 import * as schema from './index.js';
-
 export const relations = defineRelations(schema, (r) => ({
-	accounts: {
-		operator: r.one.operators({ from: r.accounts.id, to: r.operators.accountId }),
-		sessions: r.many.sessions()
+	users: {
+		sessions: r.many.sessions(),
+		resets: r.many.passwordResetTokens({ alias: 'target' }),
+		issued: r.many.passwordResetTokens({ alias: 'issuer' }),
+		auditLogs: r.many.auditLogs()
 	},
-	sessions: {
-		account: r.one.accounts({ from: r.sessions.accountId, to: r.accounts.id, optional: false })
-	},
-	operators: {
-		account: r.one.accounts({ from: r.operators.accountId, to: r.accounts.id, optional: false }),
-		grants: r.many.grants({ alias: 'recipient' }),
-		issuedGrants: r.many.grants({ alias: 'issuer' }),
-		auditEntries: r.many.auditEntries()
-	},
-	grants: {
-		operator: r.one.operators({
-			from: r.grants.operatorId,
-			to: r.operators.accountId,
-			alias: 'recipient',
+	sessions: { user: r.one.users({ from: r.sessions.userId, to: r.users.id, optional: false }) },
+	passwordResetTokens: {
+		user: r.one.users({
+			from: r.passwordResetTokens.userId,
+			to: r.users.id,
+			alias: 'target',
 			optional: false
 		}),
-		issuer: r.one.operators({
-			from: r.grants.grantedBy,
-			to: r.operators.accountId,
+		issuer: r.one.users({
+			from: r.passwordResetTokens.issuedBy,
+			to: r.users.id,
 			alias: 'issuer',
 			optional: false
 		})
 	},
-	auditEntries: {
-		operator: r.one.operators({
-			from: r.auditEntries.operatorId,
-			to: r.operators.accountId,
-			optional: false
-		})
-	}
+	auditLogs: { actor: r.one.users({ from: r.auditLogs.actorId, to: r.users.id, optional: false }) }
 }));

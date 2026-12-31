@@ -24,20 +24,20 @@ Publish a complete price book atomically. Keep fixed SYP entries unchanged. Stor
 
 ## People and access
 
-The [initial migration](../drizzle/20261227154132_operator_access/migration.sql) implements accounts, operators, grants, sessions and audit entries. Operators default to Staff with no grants. A composite foreign key restricts operator profiles to operator accounts. The application must enforce Owner-only grant changes and check current permissions on each protected operation.
+The [auth schema](../src/lib/server/db/schema/auth.ts) implements one role per user. `users` holds name, password hash, activation, creation and update times, unique nullable username and phone, and optional phone verification time. Users sign in with a Syrian E.164 phone. Managers and Admins use canonical usernames. Only Admins issue recovery links for verified Users.
 
-| Table             | Main fields and constraints                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| accounts          | unique login, password_hash, kind (member or operator), active, created_at                                                       |
-| members           | account_id as key, name, normalized phone login, verified_at, optional birth_month and birth_day, subscribed_at, unsubscribed_at |
-| operators         | account_id as key, role restricted to Owner or Staff                                                                             |
-| grants            | operator_id and permission form the key, granted_by, granted_at. Start with no rows for Staff                                    |
-| sessions          | account_id, unique token_digest, expires_at, revoked_at                                                                          |
-| recovery_requests | account_id, unique token_digest, issued_by, expires_at, consumed_at                                                              |
-| deletion_requests | member_id, requested_at, status, handled_by, completed_at                                                                        |
-| audit_entries     | operator_id, action, resource type and ID, timestamp, reason. Exclude secrets and guest contact data                             |
+- `sessions` references a user and stores a unique digest, creation, expiry and revocation times.
+- `password_reset_tokens` references member and issuer and stores a unique digest, creation, expiry and use times.
+- `audit_logs` records actor, action, resource type and text ID, optional reason and creation time.
+- `auth_rate_limits` counts attempts by scope, library-generated key and fixed window start, with indexed expiry. The `key_digest` column holds the full `sveltekit-rate-limiter` key, including its plugin index and SHA-256 digest.
 
-Use the normalized phone as the member login with one authoritative stored value. Reserve previously verified memberships against unverified linking. Validate birthday fields together, including February 29. A member account grants no staff privileges. See the [permission list](PLAN.md#staff-access).
+### Coordinated cutover
+
+Keep the applied [operator migration](../drizzle/20261227154132_operator_access/migration.sql), then the pending [native UUIDv7 defaults](../drizzle/20261230151636_native_uuidv7/migration.sql), then the pending [role conversion](../drizzle/20261230153932_auth_roles/migration.sql). PostgreSQL 18 supplies independent IDs. Existing UUIDs, timestamps, activation, hashes and audit references survive conversion.
+
+Before any approved cutover, pause writes, take a backup and verify restoration. Review every legacy ID. The original schema has no names. For populated databases separately stage actual reviewed names in nullable `accounts.name text` before conversion. Review operator profiles and canonical collisions. Validate phones against the shared parser and stage unambiguous digits with 0, +963 or 00963 prefix. The migration uses the Syrian numbering patterns from libphonenumber-js 1.13.19. Resolve missing or ambiguous data before retrying. Staff and grants block conversion pending separate owner-approved disposition and preservation of grant history.
+
+Run the conversion as one transaction with exclusive locks in a coordinated server release. Owners become Admins, members become Users, phone verification stays unset and legacy sessions are revoked. Verify the new server before reopening traffic. On failed cutover restore the checkpoint and compatible old server together.
 
 ## Orders and rewards
 

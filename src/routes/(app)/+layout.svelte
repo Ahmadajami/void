@@ -4,6 +4,7 @@
 	import { enableSmoothScroll, lenis } from '#lib/lenis.ts';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { unlocalizedPath } from '#lib/site.js';
 	import { afterNavigate, onNavigate } from '$app/navigation';
 
 	let { children }: LayoutProps = $props();
@@ -14,12 +15,12 @@
 	});
 
 	onNavigate(({ from, to, complete }) => {
-		const home = '/(app)';
-		const menu = '/(app)/menu';
+		if (!from || !to || (to.url.hash && to.url.hash !== '#top')) return;
+		const source = unlocalizedPath(from.url);
+		const destination = unlocalizedPath(to.url);
 		const betweenPages =
-			(from?.route.id === home && to?.route.id === menu) ||
-			(from?.route.id === menu && to?.route.id === home);
-		if (!betweenPages || (to?.url.hash && to.url.hash !== '#top')) return;
+			(source === '/' && destination === '/menu') || (source === '/menu' && destination === '/');
+		if (!betweenPages) return;
 		if (
 			!document.startViewTransition ||
 			prefersReducedMotion.current ||

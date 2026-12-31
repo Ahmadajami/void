@@ -13,7 +13,7 @@ Register `onNavigate` during initialization in [the public layout](<src/routes/(
 | Menu → Home at `#rooms` or `#visit`                          | Go directly to the section to avoid combining a slide with a long scroll. |
 | Initial load, language reload, admin or external destination | Use the existing document or route navigation.                            |
 
-Check the pair of `from.route.id` and `to.route.id` against `/(app)` and `/(app)/menu` in either order. Check the destination hash separately. Preserve the existing localized links and language switcher's full reload.
+Compare `unlocalizedPath(from.url)` and `unlocalizedPath(to.url)` with `/` and `/menu` in either order. Check the destination hash separately. Preserve the existing localized links and language switcher's full reload.
 
 ## 2. Coordinate the two promises
 

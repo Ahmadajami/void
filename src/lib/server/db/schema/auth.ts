@@ -1,111 +1,112 @@
+import { primaryId } from './columns.js';
 import { sql } from 'drizzle-orm';
 import {
 	boolean,
 	check,
-	foreignKey,
+	integer,
 	index,
 	pgEnum,
 	pgTable,
 	primaryKey,
 	text,
 	timestamp,
-	unique,
 	uuid
 } from 'drizzle-orm/pg-core';
 
-export const accountKind = pgEnum('account_kind', ['operator', 'member']);
-export const operatorRole = pgEnum('operator_role', ['owner', 'staff']);
-export const permission = pgEnum('permission', [
-	'orders.process',
-	'visits.record',
-	'menu.edit',
-	'pricing.publish',
-	'spaces.edit',
-	'venue.edit',
-	'history.read',
-	'orders.correct',
-	'points.adjust',
-	'points.transfer',
-	'rewards.redeem',
-	'accounts.recover',
-	'accounts.delete',
-	'gifts.manage'
-]);
-export type Permission = (typeof permission.enumValues)[number];
-
+export const userRole = pgEnum('user_role', ['user', 'manager', 'admin']);
+export type UserRole = (typeof userRole.enumValues)[number];
 const instant = (name: string) => timestamp(name, { withTimezone: true });
+const created = () => instant('created_at').defaultNow().notNull();
 
-export const accounts = pgTable(
-	'accounts',
+export const users = pgTable(
+	'users',
 	{
-		id: uuid('id').defaultRandom().primaryKey(),
-		login: text('login').notNull().unique(),
+		id: primaryId(),
+		name: text('name').notNull(),
+		username: text('username').unique(),
+		phone: text('phone').unique(),
 		passwordHash: text('password_hash').notNull(),
-		kind: accountKind('kind').notNull(),
-		active: boolean('active').default(true).notNull(),
-		createdAt: instant('created_at').defaultNow().notNull()
-	},
-	(t) => [unique().on(t.id, t.kind), check('login_nonempty', sql`btrim(${t.login}) <> ''`)]
-);
-
-// The composite reference prevents a member account from acquiring an operator profile.
-export const operators = pgTable(
-	'operators',
-	{
-		accountId: uuid('account_id').primaryKey(),
-		kind: accountKind('kind').default('operator').notNull(),
-		role: operatorRole('role').default('staff').notNull()
+		role: userRole('role').default('user').notNull(),
+		isActive: boolean('is_active').default(true).notNull(),
+		phoneVerifiedAt: instant('phone_verified_at'),
+		createdAt: created(),
+		updatedAt: instant('updated_at').defaultNow().notNull()
 	},
 	(t) => [
-		check('operator_kind_only', sql`${t.kind} = 'operator'`),
-		foreignKey({ columns: [t.accountId, t.kind], foreignColumns: [accounts.id, accounts.kind] })
+		check('name_required', sql`${t.name} ~ '[^[:space:]]'`),
+		check('username_format', sql`${t.username} COLLATE "C" ~ '^[a-z][a-z0-9._-]{2,63}$'`),
+		check('phone_format', sql`${t.phone} ~ '^[+]963[1-9][0-9]{7,8}$'`),
+		check(
+			'role_identity',
+			sql`case when ${t.role}='user' then ${t.phone} is not null else ${t.username} is not null end`
+		),
+		check('verified_phone_present', sql`${t.phoneVerifiedAt} is null or ${t.phone} is not null`)
 	]
 );
 
-export const grants = pgTable(
-	'grants',
+export const passwordResetTokens = pgTable(
+	'password_reset_tokens',
 	{
-		operatorId: uuid('operator_id')
+		id: primaryId(),
+		userId: uuid('user_id')
 			.notNull()
-			.references(() => operators.accountId),
-		permission: permission('permission').notNull(),
-		grantedBy: uuid('granted_by')
+			.references(() => users.id),
+		issuedBy: uuid('issued_by')
 			.notNull()
-			.references(() => operators.accountId),
-		grantedAt: instant('granted_at').defaultNow().notNull()
+			.references(() => users.id),
+		tokenHash: text('token_hash').unique().notNull(),
+		createdAt: created(),
+		expiresAt: instant('expires_at').notNull(),
+		usedAt: instant('used_at')
 	},
 	(t) => [
-		primaryKey({ columns: [t.operatorId, t.permission] }),
-		index('grants_granted_by_idx').on(t.grantedBy)
+		index('reset_user_idx').on(t.userId),
+		index('reset_issuer_idx').on(t.issuedBy),
+		index('reset_expiry_idx').on(t.expiresAt),
+		check('reset_positive_lifetime', sql`${t.expiresAt} > ${t.createdAt}`)
 	]
 );
 
+export const authRateLimits = pgTable(
+	'auth_rate_limits',
+	{
+		scope: text('scope').notNull(),
+		keyDigest: text('key_digest').notNull(),
+		windowStart: instant('window_start').notNull(),
+		attempts: integer('attempts').notNull(),
+		expiresAt: instant('expires_at').notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.scope, t.keyDigest, t.windowStart] }),
+		index('rate_expiry_idx').on(t.expiresAt)
+	]
+);
 export const sessions = pgTable(
 	'sessions',
 	{
-		id: uuid('id').defaultRandom().primaryKey(),
-		accountId: uuid('account_id')
+		id: primaryId(),
+		userId: uuid('user_id')
 			.notNull()
-			.references(() => accounts.id, { onDelete: 'cascade' }),
-		tokenDigest: text('token_digest').notNull().unique(),
+			.references(() => users.id, { onDelete: 'cascade' }),
+		tokenHash: text('token_hash').notNull().unique(),
 		createdAt: instant('created_at').defaultNow().notNull(),
 		expiresAt: instant('expires_at').notNull(),
 		revokedAt: instant('revoked_at')
 	},
 	(t) => [
-		index('sessions_account_idx').on(t.accountId),
+		index('sessions_user_idx').on(t.userId),
 		index('sessions_expiry_idx').on(t.expiresAt),
 		check('session_positive_lifetime', sql`${t.expiresAt} > ${t.createdAt}`)
 	]
 );
 
-export const auditEntries = pgTable(
-	'audit_entries',
+export const auditLogs = pgTable(
+	'audit_logs',
 	{
-		id: uuid('id').defaultRandom().primaryKey(),
-		operatorId: uuid('operator_id')
+		id: primaryId(),
+		actorId: uuid('actor_id')
 			.notNull()
-			.references(() => operators.accountId),
+			.references(() => users.id),
 		action: text('action').notNull(),
 		resourceType: text('resource_type').notNull(),
 		resourceId: text('resource_id').notNull(),
@@ -113,7 +114,7 @@ export const auditEntries = pgTable(
 		reason: text('reason')
 	},
 	(t) => [
-		index('audit_operator_time_idx').on(t.operatorId, t.createdAt),
+		index('audit_actor_time_idx').on(t.actorId, t.createdAt),
 		index('audit_resource_idx').on(t.resourceType, t.resourceId)
 	]
 );
